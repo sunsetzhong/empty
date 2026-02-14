@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>词本</title>
+<style>
+:root{
+  --header-offset:120px;
+  --bg:#f2f3f5;
+  --panel:#ffffff;
+  --text:#111827;
+  --muted:#4b5563;
+  --border:#cbd5e1;
+  --line:#e2e8f0;
+  --accent:#0b5cab;
+  --accent-bg:#e7f0f9;
+  --danger:#9f1239;
+  --danger-bg:#fde8ef;
+  --ok:#166534;
+  --ok-bg:#e7f8ec;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  line-height:1.45;
+  padding-left:var(--safe-left);
+  padding-right:var(--safe-right);
+}
+header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:1200;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  padding-top:var(--safe-top);
+}
+.wrap{max-width:1080px;margin:0 auto;padding:10px 12px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:19px;font-weight:800;letter-spacing:.04em}
+.topbarActions{display:flex;gap:8px;align-items:center}
+.iconBtn{
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  padding:7px 10px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:40px;
+  touch-action:manipulation;
+}
+.iconBtn:hover{border-color:var(--accent)}
+.crumbWrap{
+  display:none;
+  position:fixed;
+  left:0;
+  right:0;
+  top:calc(56px + var(--safe-top));
+  bottom:0;
+  background:rgba(242,243,245,.98);
+  border-top:1px solid var(--border);
+  padding:10px 12px calc(18px + var(--safe-bottom));
+  overflow:auto;
+}
+.crumbWrap.open{display:block}
+.crumbHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.crumbTitle{font-size:13px;color:var(--muted);font-weight:700}
+.breadcrumb{display:grid;gap:8px}
+.sep{display:none}
+.pill{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  padding:8px;
+  min-width:0;
+}
+.pill .k,.pillLike .k{font-size:12px;color:var(--muted);white-space:nowrap}
+.pill select,
+.pill input[type="text"],
+.pillLike select,
+.pillLike input{
+  width:100%;
+  min-width:0;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--text);
+  padding:6px 8px;
+  font:inherit;
+  font-size:14px;
+  outline:none;
+  min-height:38px;
+}
+.pill input[type="text"]{flex:1 1 auto}
+.pillBtn{
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--text);
+  padding:6px 10px;
+  font-size:13px;
+  cursor:pointer;
+}
+.progressPill{display:grid;gap:6px}
+.progressText{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;white-space:nowrap}
+.progressText .pair{display:flex;gap:4px;align-items:baseline}
+.progressText b{font-size:14px}
+.miniBar{height:8px;border:1px solid var(--line);background:#f8fafc;display:flex}
+.miniKnown{height:100%;width:0;background:#15803d}
+.miniUnknown{height:100%;width:100%;background:#cbd5e1}
+.controls{margin-top:10px;display:grid;gap:8px}
+.left{display:flex;flex-wrap:wrap;gap:8px}
+.center{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.right{display:none}
+.searchMeta{display:none;gap:8px;flex-wrap:wrap}
+body.searching .searchMeta{display:flex}
+.searchBadge{
+  border:1px solid var(--line);
+  background:#f8fafc;
+  padding:6px 8px;
+  font-size:12px;
+  color:var(--muted);
+}
+.btn{
+  border:1px solid var(--border);
+  background:#fff;
+  color:var(--text);
+  padding:8px 11px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:40px;
+  touch-action:manipulation;
+}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{border-color:var(--accent);background:var(--accent-bg)}
+.btn.danger{border-color:var(--danger);background:var(--danger-bg);color:#881337}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.label{font-size:12px;color:var(--muted)}
+.pageInput{
+  width:72px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--text);
+  padding:7px 8px;
+  font-size:14px;
+  font-weight:700;
+  outline:none;
+  min-height:40px;
+}
+.pageTotal{font-weight:700}
+main{max-width:1080px;margin:0 auto;padding:calc(var(--header-offset) + 12px) 12px calc(28px + var(--safe-bottom))}
+.grid{display:grid;gap:8px}
+.card{border:1px solid var(--border);background:var(--panel);padding:10px}
+.card.speaking{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;flex-direction:column;gap:10px}
+.itemLeft{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1 1 auto}
+.num{
+  min-width:58px;
+  padding:6px 8px;
+  border:1px solid var(--line);
+  background:#f8fafc;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+  text-align:center;
+}
+.wordBox{min-width:0}
+.word{margin:0;font-size:20px;font-weight:800;line-height:1.2;word-break:break-word;cursor:pointer}
+.word:hover{color:var(--accent);text-decoration:underline}
+.meaning{margin:6px 0 0;font-size:14px;color:var(--muted);word-break:break-word}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pbtn,.status{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 9px;
+  border:1px solid var(--border);
+  background:#fff;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:38px;
+  touch-action:manipulation;
+}
+.pbtn svg{width:15px;height:15px}
+.pbtn.fav.on{border-color:#b45309;background:#fffbeb}
+.status.known{border-color:#15803d;background:var(--ok-bg)}
+.status.unknown{border-color:#94a3b8;background:#f8fafc}
+.box{
+  width:18px;
+  height:18px;
+  border:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ok);
+  background:#fff;
+  font-size:12px;
+  font-weight:700;
+}
+.box.unknown{color:#64748b}
+.status .lbl{font-size:12px;color:var(--muted)}
+.empty{padding:12px;text-align:center;font-size:13px;color:var(--muted)}
+body.lang-en .meaning{display:none}
+body.lang-zh .word{display:none}
+.toast{
+  position:fixed;
+  left:12px;
+  right:12px;
+  bottom:calc(12px + var(--safe-bottom));
+  z-index:2500;
+  padding:8px 10px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  font-size:13px;
+  display:none;
+}
+.toast.show{display:block}
+.tip{
+  position:fixed;
+  z-index:2600;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  font-size:12px;
+  padding:6px 8px;
+  display:none;
+}
+.tip.show{display:block}
+.drillOverlay,
+.helpOverlay,
+.settingsOverlay{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  background:rgba(15,23,42,.48);
+}
+.drillOverlay.show,
+.helpOverlay.show,
+.settingsOverlay.show{display:flex}
+.drillPanel,
+.helpPanel,
+.settingsPanel{
+  width:min(980px,100%);
+  max-height:calc(92vh - var(--safe-top) - var(--safe-bottom));
+  overflow:auto;
+  border:1px solid var(--border);
+  background:var(--panel);
+  padding:12px;
+}
+.drillTop{display:grid;gap:10px}
+.drillTitle{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.drillTitle span:first-child{font-weight:800;color:var(--text)}
+.drillKeys{display:flex;flex-wrap:wrap;gap:6px}
+.keyPill{padding:4px 6px;border:1px solid var(--line);background:#f8fafc;font-size:11px;color:var(--muted)}
+.drillWord{margin-top:16px;font-size:28px;font-weight:800;line-height:1.2;word-break:break-word;cursor:pointer}
+.drillMeaning{margin-top:10px;color:var(--muted);font-size:16px;word-break:break-word}
+.drillBottom{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.drillStatus{font-size:13px;color:var(--muted)}
+.helpTitle{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.helpTitle h2{margin:0;font-size:20px}
+.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.helpBody,.settingsBody{padding-top:10px;display:grid;gap:12px}
+.sec{border:1px solid var(--line);padding:10px;background:#fff}
+.sec ul{margin:8px 0 0;padding-left:18px}
+.sec li{margin:6px 0}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pillLike{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:#f8fafc;padding:8px;flex-wrap:wrap}
+#loopGap,#loopRounds{width:88px}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+}
+.noScroll{overflow:hidden}
+@media (min-width:900px){
+  .wrap{padding:12px 14px}
+  #topToolsBtn,#topToolsClose,#settingsBtn2{display:none}
+  .crumbWrap{
+    display:block;
+    position:static;
+    inset:auto;
+    background:transparent;
+    border-top:none;
+    padding:10px 0 0;
+    overflow:visible;
+  }
+  .crumbHeader{display:none}
+  .breadcrumb{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .controls{grid-template-columns:1fr auto}
+  .left{grid-column:1/2}
+  .center{grid-column:2/3;justify-content:flex-end;white-space:nowrap}
+  .searchMeta{grid-column:1/3}
+  .row{flex-direction:row;justify-content:space-between;align-items:flex-start}
+  .actions{justify-content:flex-end;min-width:280px}
+  .drillWord{font-size:40px}
+}
+@media (max-width:899px){
+  .pill{flex-wrap:wrap}
+  .pill .k{width:100%}
+  .actions{gap:8px}
+}
+@media (max-width:420px){
+  .pageInput{width:64px}
+  .word{font-size:18px}
+  .drillWord{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">词本</div>
+      <div class="topbarActions">
+        <button class="iconBtn" id="topToolsBtn" type="button" title="展开工具">工具</button>
+        <button class="iconBtn" id="settingsBtn2" type="button" title="打开设置">设置</button>
+      </div>
+    </div>
+
+    <div class="crumbWrap" id="crumbWrap">
+      <div class="crumbHeader">
+        <span class="crumbTitle">工具与筛选</span>
+        <button class="iconBtn" id="topToolsClose" type="button" title="关闭">关闭</button>
+      </div>
+
+      <div class="breadcrumb" id="crumb">
+        <div class="pill">
+          <span class="k">词本</span>
+          <select id="bookSel">
+            <option value="ynm1148">要你命1148</option>
+            <option value="hs_highfreq">高中夯实班高频词</option>
+          </select>
+        </div>
+
+        <div class="pill">
+          <span class="k">筛选</span>
+          <select id="filter">
+            <option value="all">全部</option>
+            <option value="fav">只看收藏</option>
+            <option value="unknown">只看不会</option>
+            <option value="known">只看已会</option>
+          </select>
+        </div>
+
+        <div class="pill">
+          <span class="k">搜索</span>
+          <input id="search" type="text" placeholder="全库搜索（跨页生效）...">
+        </div>
+
+        <div class="pill progressPill" id="progressPill">
+          <div class="progressText">
+            <span class="pair">已会 <b id="knownCnt">0</b></span>
+            <span>|</span>
+            <span class="pair">不会 <b id="unknownCnt">0</b></span>
+          </div>
+          <div class="miniBar" aria-label="已会/不会进度条">
+            <div class="miniKnown" id="miniKnown"></div>
+            <div class="miniUnknown" id="miniUnknown"></div>
+          </div>
+        </div>
+
+        <span class="sep">|</span>
+
+        <div class="pill">
+          <button class="pillBtn" id="settingsBtn" type="button" title="打开设置">设置</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="left">
+        <button class="btn primary" id="drillBtn" type="button">刷词</button>
+        <button class="btn" id="helpBtn" type="button">使用说明</button>
+        <button class="btn" id="pageLoopBtn" type="button">开始朗读</button>
+      </div>
+
+      <div class="center">
+        <button class="btn" id="prev" type="button">上一页</button>
+        <span class="label">第</span>
+        <input class="pageInput" id="page" type="number" min="1" step="1">
+        <span class="label">/</span>
+        <span class="pageTotal" id="pages">?</span>
+        <span class="label">页</span>
+        <button class="btn" id="next" type="button">下一页</button>
+      </div>
+
+      <div class="searchMeta" id="searchMeta">
+        <div class="searchBadge">搜索结果 <b id="searchCnt">0</b> 条（整本）</div>
+        <div class="searchBadge">提示：清空搜索框恢复分页；筛选只作用于当前页</div>
+      </div>
+
+      <div class="right"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+
+<div class="drillOverlay" id="drillOverlay" aria-hidden="true">
+  <div class="drillPanel" role="dialog" aria-modal="true">
+    <div class="drillTop">
+      <div class="drillTitle">
+        <span>刷词</span>
+        <span>进度 <b id="dPos">1</b>/<b id="dTotal">1</b></span>
+        <span>页 <b id="dPage">1</b>/<b id="dPages">1</b></span>
+        <span>#<b id="dNum">1</b></span>
+      </div>
+      <div class="drillKeys">
+        <span class="keyPill">S 打开/关闭刷词</span>
+        <span class="keyPill">J 显示中/英</span>
+        <span class="keyPill">R 顺序/随机</span>
+        <span class="keyPill">Y 已会✅</span>
+        <span class="keyPill">N 不会□</span>
+        <span class="keyPill">F 收藏★</span>
+        <span class="keyPill">←/→ 前后</span>
+        <span class="keyPill">Esc 退出</span>
+      </div>
+    </div>
+
+    <div class="drillWord" id="dWord">word</div>
+    <div class="drillMeaning" id="dMean">meaning</div>
+
+    <div class="drillBottom">
+      <div class="drillStatus">状态 <b id="dKnown">□</b> · 收藏 <b id="dFav">否</b></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn" id="dPrev" type="button">上一个</button>
+        <button class="btn" id="dNext" type="button">下一个</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="helpOverlay" id="helpOverlay" aria-hidden="true">
+  <div class="helpPanel" role="dialog" aria-modal="true">
+    <div class="helpTitle">
+      <div>
+        <h2 id="helpTitle">词本 · 使用说明</h2>
+        <div class="sub">单文件 · 离线可用 · 数据保存在浏览器本地（localStorage: <b id="lsKeyName">ynm1148</b>）</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn" id="helpClose" type="button">关闭</button>
+      </div>
+    </div>
+
+    <div class="helpBody">
+      <div class="sec"><b>1）基本操作</b>
+        <ul>
+          <li>顶部可 <b>筛选</b>（全部/收藏/不会/已会）</li>
+          <li>顶部可 <b>全库搜索</b>（英文/中文/编号都支持，跨页生效）</li>
+          <li>点击英文单词可 <b>朗读</b>（浏览器语音）</li>
+          <li>“显示”可切换 <b>中英 / 只英文 / 只中文</b>（也可按 <code>J</code>）</li>
+          <li>“刷词”可切换 <b>顺序 / 随机</b>（也可按 <code>R</code>）</li>
+        </ul>
+      </div>
+
+      <div class="sec"><b>2）刷词模式</b>
+        <ul>
+          <li>点击 <b>刷词</b> 或按 <code>S</code> 打开；再次按 <code>S</code> 或 <code>Esc</code> 关闭</li>
+          <li>刷词范围：<b>当前页 + 当前筛选 + 当前搜索</b></li>
+          <li>刷词时点击单词也可朗读</li>
+        </ul>
+      </div>
+
+      <div class="sec"><b>3）快捷键（刷词内）</b>
+        <ul>
+          <li><code>Y</code>：标记已会 ✅（自动前进）</li>
+          <li><code>N</code>：标记不会 □（自动前进）</li>
+          <li><code>F</code>：收藏 ★（自动前进）</li>
+          <li><code>←</code>/<code>→</code>：前一个 / 后一个</li>
+          <li><code>J</code>：中英显示切换</li>
+          <li><code>R</code>：顺序/随机切换</li>
+          <li><code>Esc</code>：退出刷词</li>
+        </ul>
+      </div>
+
+      <div class="sec"><b>4）数据保存</b>
+        <ul>
+          <li>收藏/已会/不会 + 页码/筛选/搜索 + 显示模式 + 随机模式 都会自动保存</li>
+          <li>更换浏览器或清理缓存会丢失本地数据</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="settingsOverlay" id="settingsOverlay" aria-hidden="true">
+  <div class="settingsPanel" role="dialog" aria-modal="true">
+    <div class="helpTitle">
+      <div>
+        <h2 id="settingsTitle">设置</h2>
+        <div class="sub">把不常用的选项收进这里，主界面更清爽</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn" id="settingsClose" type="button">关闭</button>
+      </div>
+    </div>
+
+    <div class="settingsBody">
+      <div class="sec"><b>显示</b>
+        <div class="row2">
+          <div class="pillLike">
+            <span class="k">显示</span>
+            <select id="langMode">
+              <option value="both">中英</option>
+              <option value="en">只英文</option>
+              <option value="zh">只中文</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec"><b>刷词</b>
+        <div class="row2">
+          <div class="pillLike">
+            <span class="k">顺序</span>
+            <select id="orderMode">
+              <option value="seq">顺序</option>
+              <option value="rand">随机</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec"><b>朗读</b>
+        <div class="row2">
+          <div class="pillLike">
+            <span class="k">循环</span>
+            <select id="loopOrder">
+              <option value="seq">顺序</option>
+              <option value="rand">随机</option>
+            </select>
+            <span class="k">间隔</span>
+            <input id="loopGap" type="number" min="0" step="100" title="每词间隔（毫秒）">
+            <span class="k">轮数</span>
+            <input id="loopRounds" type="number" min="0" step="1" title="循环轮数（0=无限）">
+          </div>
+        </div>
+        <div class="sub" style="margin-top:8px">
+          提示：主界面的“开始朗读”是开关按钮；再次点击即可停止（快捷键：空格 / X）。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+
+const WORDS = [{"n": 1, "w": "prospective", "m": "adj. 有希望的，潜在的；预期的"}, {"n": 2, "w": "promising", "m": "adj. 有希望的，有前途的"}, {"n": 3, "w": "progress", "m": "v.取得进步 n.进步，进展"}, {"n": 4, "w": "resistance", "m": "n. 抵抗，反对；抵抗力"}, {"n": 5, "w": "flourish", "m": "v. 繁荣昌盛；长势好，茁壮成长"}, {"n": 6, "w": "ripe", "m": "adj. （谷物）成熟的；时机成熟的，适宜的"}, {"n": 7, "w": "produce", "m": "v ．生产，引起"}, {"n": 8, "w": "expect", "m": "v ．预料，期待，预计"}, {"n": 9, "w": "cause", "m": "v ．引起；n ．原因，事业，目标"}, {"n": 10, "w": "state", "m": "n ．情形，状态；州，国家 v ．声明，陈述"}, {"n": 11, "w": "manage", "m": "v ．管理，做成，设法做到"}, {"n": 12, "w": "directly", "m": "adv ．直接地"}, {"n": 13, "w": "improve", "m": "v ．改善，提高"}, {"n": 14, "w": "wonder", "m": "n ．奇迹；v ．想知道，怀疑"}, {"n": 15, "w": "present", "m": "adj ．当前的，出席的；v ．呈现 n ．礼物"}, {"n": 16, "w": "underline", "m": "v ．在 … 下面划线，强调"}, {"n": 17, "w": "mislead", "m": "v ．误导"}, {"n": 18, "w": "complete", "m": "v ．完成，使完整；adj ．完成的，完整的"}, {"n": 19, "w": "lead", "m": "v ．导致，带领；n ．领头位置"}, {"n": 20, "w": "sensitive", "m": "adj ．敏感的"}, {"n": 21, "w": "valuable", "m": "adj ．贵重的"}, {"n": 22, "w": "courageous", "m": "adj ．勇敢的"}, {"n": 23, "w": "tend", "m": "v ．趋向，注意（to ），照顾"}, {"n": 24, "w": "matter", "m": "n ．事情；物质v ．关系重大"}, {"n": 25, "w": "realise", "m": "v ．意识到，实现（梦想）"}, {"n": 26, "w": "acceptable", "m": "adj ．可接受的，令人满意的"}, {"n": 27, "w": "consider", "m": "v ．考虑，认为"}, {"n": 28, "w": "support", "m": "v ．支持"}, {"n": 29, "w": "fit", "m": "adj ．适宜的，健康的；v ．适合"}, {"n": 30, "w": "hang", "m": "v ．悬挂；绞死"}, {"n": 31, "w": "protect", "m": "v ．保护"}, {"n": 32, "w": "professional", "m": "adj ．专业的；n ．专业人才"}, {"n": 33, "w": "widen", "m": "v ．使变宽，扩大"}, {"n": 34, "w": "require", "m": "v ．要求，命令"}, {"n": 35, "w": "creative", "m": "adj ．创造性的"}, {"n": 36, "w": "deal", "m": "v ．处理，做生意；n ．协议"}, {"n": 37, "w": "popularity", "m": "n ．普及，流行"}, {"n": 38, "w": "attend", "m": "v ．出席，关心，处理，照顾，陪伴"}, {"n": 39, "w": "prefer", "m": "v ．更喜欢，偏爱"}, {"n": 40, "w": "wild", "m": "adj ．野生的，荒野的；n ．荒地"}, {"n": 41, "w": "quality", "m": "n ．质量，品质，素质，资格"}, {"n": 42, "w": "perform", "m": "v ．执行，表演；主持"}, {"n": 43, "w": "promise", "m": "n ．诺言；v ．允诺，答应"}, {"n": 44, "w": "necessarily", "m": "adv ．必然地，必要地"}, {"n": 45, "w": "store", "m": "v ．储存；n ．商店"}, {"n": 46, "w": "general", "m": "adj ．普遍的，笼统的n ．将军"}, {"n": 47, "w": "condition", "m": "n ．情况，条件，形势"}, {"n": 48, "w": "vary", "m": "v ．改变，使不同"}, {"n": 49, "w": "suffer", "m": "v ．遭受，经受（from）"}, {"n": 50, "w": "speech", "m": "n ．演讲"}, {"n": 51, "w": "respect", "m": "v ．尊敬，尊重；n ．方面"}, {"n": 52, "w": "disappoint", "m": "v ．使失望"}, {"n": 53, "w": "simplify", "m": "v ．简化，使简单"}, {"n": 54, "w": "raise", "m": "v ．举起，筹集，提出，养育"}, {"n": 55, "w": "refer", "m": "v ．涉及，提到，查阅（to）"}, {"n": 56, "w": "achievement", "m": "n ．成就，成绩"}, {"n": 57, "w": "particular", "m": "adj ．特别的，挑剔的，待定的"}, {"n": 58, "w": "prevent", "m": "v ．阻止，预防"}, {"n": 59, "w": "regular", "m": "adj ．有规律的，定期的，经常的"}, {"n": 60, "w": "connect", "m": "v ．连接，联系（with）"}, {"n": 61, "w": "subject", "m": "n ．主题，科目v ．使服从，使隶属（be ~ to）"}, {"n": 62, "w": "physical", "m": "adj ．物质的，身体的"}, {"n": 63, "w": "check", "m": "n ．支票，检查；v ．核对"}, {"n": 64, "w": "position", "m": "n ．位置，立场；v ．定位，安置"}, {"n": 65, "w": "concern", "m": "v ．关心，涉及n ．关心（的事），忧虑"}, {"n": 66, "w": "force", "m": "v ．强迫；n ．力量，武力"}, {"n": 67, "w": "satisfy", "m": "v ．使满意"}, {"n": 68, "w": "organize", "m": "v ．组织，安排"}, {"n": 69, "w": "charge", "m": "n ．费用，指控，责任；v ．要价，充电；掌管"}, {"n": 70, "w": "favor", "m": "n ．赞同，偏爱；v ．支持，赞成"}, {"n": 71, "w": "damage", "m": "v ．损害；n ．损害"}, {"n": 72, "w": "publish", "m": "v ．出版，发行"}, {"n": 73, "w": "focus", "m": "n ．焦点；v ．聚焦，使集中（on）"}, {"n": 74, "w": "affect", "m": "v ．影响"}, {"n": 75, "w": "feed", "m": "v ．喂养（on）"}, {"n": 76, "w": "weigh", "m": "v ．称（重量），重达，权衡；考虑"}, {"n": 77, "w": "pressure", "m": "n ．压力"}, {"n": 78, "w": "credit", "m": "n ．信用；v ．归功于"}, {"n": 79, "w": "visible", "m": "adj ．可见的"}, {"n": 80, "w": "operate", "m": "v ．操作，经营，动手术，运转"}, {"n": 81, "w": "warn", "m": "v ．警告"}, {"n": 82, "w": "relate", "m": "v ．有关联（to ），陈述"}, {"n": 83, "w": "strength", "m": "n ．力量，优点"}, {"n": 84, "w": "stress", "m": "v ．强调；n ．压力，强调"}, {"n": 85, "w": "attack", "m": "n ．攻击；v ．攻击"}, {"n": 86, "w": "determine", "m": "v ．下决心，确定，决定"}, {"n": 87, "w": "volunteer", "m": "n ．志愿者；v ． 自愿做"}, {"n": 88, "w": "lack", "m": "n ．缺乏；v ．缺乏（of／in）"}, {"n": 89, "w": "equipment", "m": "n ．设备，装备"}, {"n": 90, "w": "expense", "m": "n ．花费，代价"}, {"n": 91, "w": "deliver", "m": "v ．递送，发表（演讲）"}, {"n": 92, "w": "compare", "m": "v ．比较（with），比喻（to）"}, {"n": 93, "w": "spread", "m": "v ．延伸，传播"}, {"n": 94, "w": "seek", "m": "v ．寻找"}, {"n": 95, "w": "distant", "m": "adj ．疏远的，冷淡的；远处的"}, {"n": 96, "w": "original", "m": "adj ．原始的，最初的，原创的"}, {"n": 97, "w": "impress", "m": "v ．使．．．有印象（on）"}, {"n": 98, "w": "remind", "m": "v ．提醒（of）"}, {"n": 99, "w": "communicate", "m": "v ．交流（with）"}, {"n": 100, "w": "range", "m": "n ．范围；v ．涉及（from．．．to ．．．）"}, {"n": 101, "w": "guidance", "m": "n ．指导"}, {"n": 102, "w": "avoid", "m": "v ．避免"}, {"n": 103, "w": "opportunity", "m": "n ．机会"}, {"n": 104, "w": "emotion", "m": "n ．情感，情绪"}, {"n": 105, "w": "equal", "m": "adj ．相等的；v ．等于（to）"}, {"n": 106, "w": "contain", "m": "v ．包含"}, {"n": 107, "w": "hardly", "m": "adv ．几乎不"}, {"n": 108, "w": "announce", "m": "v ．宣布"}, {"n": 109, "w": "reward", "m": "v ．奖赏；n ．报酬"}, {"n": 110, "w": "desire", "m": "n ．渴望；要求v ．渴望，要求"}, {"n": 111, "w": "promote", "m": "v ．促进，促销，升迁"}, {"n": 112, "w": "gather", "m": "v ．聚集；n ．聚集"}, {"n": 113, "w": "similarity", "m": "n ．相似，类似"}, {"n": 114, "w": "advance", "m": "n ．前进，增长；adj ．提前的，事先的"}, {"n": 115, "w": "percent", "m": "n ．百分比"}, {"n": 116, "w": "character", "m": "n ．个性，人物，字（符）"}, {"n": 117, "w": "frighten", "m": "v ．使惊吓"}, {"n": 118, "w": "accessible", "m": "adj ．可接近的，可获得的"}, {"n": 119, "w": "potential", "m": "adj ．潜在的；n ．潜力，可能性"}, {"n": 120, "w": "review", "m": "v ．复习；n ．复习，评论"}, {"n": 121, "w": "replace", "m": "v ．取代"}, {"n": 122, "w": "greedy", "m": "adj ．贪婪的"}, {"n": 123, "w": "shock", "m": "n ．震惊；v ．使震惊"}, {"n": 124, "w": "judge", "m": "v ．判断；n ．法官，裁判"}, {"n": 125, "w": "praise", "m": "v.赞美"}, {"n": 126, "w": "recover", "m": "v ．恢复健康，重新获得"}, {"n": 127, "w": "confuse", "m": "v ．使困惑，使混乱"}, {"n": 128, "w": "spot", "m": "n ．地点，斑点，污渍 v ．认出，找出"}, {"n": 129, "w": "attempt", "m": "v ．企图，尝试（to）；n ．试图"}, {"n": 130, "w": "available", "m": "adj ．可利用的（to ），有空的，可获得的"}, {"n": 131, "w": "destruction", "m": "n ．破坏，毁灭"}, {"n": 132, "w": "construct", "m": "v ．建造，构造"}, {"n": 133, "w": "function", "m": "n ．功能；v ．起作用"}, {"n": 134, "w": "argument", "m": "n ．争吵，争论，论据，论点"}, {"n": 135, "w": "labor", "m": "n ．劳动，劳工"}, {"n": 136, "w": "private", "m": "adj ．私人的，秘密的"}, {"n": 137, "w": "repeat", "m": "v ．重复"}, {"n": 138, "w": "spirit", "m": "n ．精神"}, {"n": 139, "w": "suppose", "m": "v ．假设，认为"}, {"n": 140, "w": "desert", "m": "n ．沙漠；v ．遗弃"}, {"n": 141, "w": "exchange", "m": "n ．交换；v ．交换（for）"}, {"n": 142, "w": "fairly", "m": "adv ．公正地，相当地"}, {"n": 143, "w": "regret", "m": "v ．后悔；n ．后悔"}, {"n": 144, "w": "strict", "m": "adj ．严格的（with）"}, {"n": 145, "w": "fellow", "m": "n ．同事，家伙"}, {"n": 146, "w": "gradually", "m": "adv ．逐渐地"}, {"n": 147, "w": "belief", "m": "n ．信念，信仰"}, {"n": 148, "w": "imagination", "m": "n ．想象力"}, {"n": 149, "w": "official", "m": "adj ．正式的，官方的，n ．官员"}, {"n": 150, "w": "account", "m": "n ．账户，账目；v ．说明，解释（for）"}, {"n": 151, "w": "persuade", "m": "v ．说服"}, {"n": 152, "w": "figure", "m": "n ．人物，身材，数字；v ．算出，领会"}, {"n": 153, "w": "seldom", "m": "adv ．很少"}, {"n": 154, "w": "eager", "m": "adj ．渴望的，热心的（to）"}, {"n": 155, "w": "recommend", "m": "v ．推荐，建议"}, {"n": 156, "w": "remove", "m": "v ．移除"}, {"n": 157, "w": "interpersonal", "m": "adj. 人际的"}, {"n": 158, "w": "risk", "m": "v ．冒．．．的危险（of）；n ．危险，风险"}, {"n": 159, "w": "economic", "m": "adj ．经济的"}, {"n": 160, "w": "pollution", "m": "n ．污染"}, {"n": 161, "w": "literature", "m": "n ．文学"}, {"n": 162, "w": "consume", "m": "v ．消耗，消费"}, {"n": 163, "w": "stick", "m": "v ．粘住，坚持（to）；n ．棍，棒"}, {"n": 164, "w": "devote", "m": "v ．致力于（to）"}, {"n": 165, "w": "predict", "m": "v ．预言，预测"}, {"n": 166, "w": "complain", "m": "v ．抱怨（to／about）"}, {"n": 167, "w": "annoy", "m": "v ．使恼怒"}, {"n": 168, "w": "apply", "m": "v ．应用（to），申请（for）"}, {"n": 169, "w": "handle", "m": "v ．处理，n ．把手"}, {"n": 170, "w": "object", "m": "v ．反对（to）；n ． 目标，物体"}, {"n": 171, "w": "select", "m": "v ．挑选"}, {"n": 172, "w": "opposite", "m": "adj ．相反的，对面的"}, {"n": 173, "w": "solution", "m": "n ．解决办法"}, {"n": 174, "w": "struggle", "m": "n ．斗争，挣扎；v ．斗争，挣扎"}, {"n": 175, "w": "approach", "m": "v ．靠近，接近；n ．途径，方法（to）"}, {"n": 176, "w": "urgent", "m": "adj ．紧急的"}, {"n": 177, "w": "delight", "m": "n ．高兴"}, {"n": 178, "w": "talent", "m": "n ．天赋，才华"}, {"n": 179, "w": "track", "m": "v ．跟踪；n ．小路"}, {"n": 180, "w": "arrange", "m": "v ．安排"}, {"n": 181, "w": "wealth", "m": "n ．财富"}, {"n": 182, "w": "security", "m": "n ．安全，安全措施，保安措施"}, {"n": 183, "w": "entire", "m": "adj ．全部的"}, {"n": 184, "w": "conventional", "m": "adj. 传统的，按照惯例的"}, {"n": 185, "w": "rarely", "m": "adv ．很少"}, {"n": 186, "w": "reflect", "m": "v ．反射，反映，体现；反思；深思"}, {"n": 187, "w": "contact", "m": "v ．接触，联系；n ．接触，联系"}, {"n": 188, "w": "hesitate", "m": "v ．犹豫"}, {"n": 189, "w": "permit", "m": "v ．允许"}, {"n": 190, "w": "rapid", "m": "adj ．迅速的"}, {"n": 191, "w": "colleague", "m": "n ．同事"}, {"n": 192, "w": "conclude", "m": "v ．总结"}, {"n": 193, "w": "host", "m": "n ．主人，主持人；v ．主办，主持"}, {"n": 194, "w": "version", "m": "n ．版本"}, {"n": 195, "w": "accommodation", "m": "n ．住处，适应；膳宿（包吃住）"}, {"n": 196, "w": "possess", "m": "v ．拥有"}, {"n": 197, "w": "collection", "m": "n ．收集，收藏"}, {"n": 198, "w": "survive", "m": "v ．幸存"}, {"n": 199, "w": "mend", "m": "v.修理，修复，修缮，缝补"}, {"n": 200, "w": "appreciate", "m": "v ．欣赏，感激，理解"}, {"n": 201, "w": "embarrass", "m": "v ．使尴尬"}, {"n": 202, "w": "profit", "m": "n ．利润，利益；v ．获利"}, {"n": 203, "w": "ancient", "m": "adj ．古老的"}, {"n": 204, "w": "historical", "m": "adj ．历史的"}, {"n": 205, "w": "victim", "m": "n ．受害者"}, {"n": 206, "w": "broaden", "m": "v ．拓宽，扩大，开拓"}, {"n": 207, "w": "plastic", "m": "n ．塑料；adj ．可塑的"}, {"n": 208, "w": "primary", "m": "adj ．主要的，首要的，初级的，最初的"}, {"n": 209, "w": "reaction", "m": "n ．反应（to）"}, {"n": 210, "w": "represent", "m": "v ．代表，表现，描绘"}, {"n": 211, "w": "response", "m": "n ．反应，响应（to）"}, {"n": 212, "w": "surround", "m": "v ．包围，围绕"}, {"n": 213, "w": "average", "m": "adj ．平均的，一般的"}, {"n": 214, "w": "smooth", "m": "v ．使顺利，使光滑；adj ．光滑的"}, {"n": 215, "w": "cast", "m": "v ．投射，掷 n ．演员阵容，演员表"}, {"n": 216, "w": "chemical", "m": "adj ．化学的；n ．药品，化学制品"}, {"n": 217, "w": "prison", "m": "n ．监狱"}, {"n": 218, "w": "purchase", "m": "v ．购买；n ．购买行为，够买物"}, {"n": 219, "w": "straight", "m": "adj ．直的，直接的adv ．直接地，立即"}, {"n": 220, "w": "switch", "m": "v ．转换（on）"}, {"n": 221, "w": "treatment", "m": "n ．对待，治疗"}, {"n": 222, "w": "aware", "m": "adj ．意识到的，知道的（of）"}, {"n": 223, "w": "narrow", "m": "v ．（使）变窄；adj ．狭窄的，狭隘的"}, {"n": 224, "w": "hire", "m": "v ．雇用，租"}, {"n": 225, "w": "shoulder", "m": "n ．肩膀；v ．肩负"}, {"n": 226, "w": "content", "m": "n ．内容，目录；adj ．满意的（with）"}, {"n": 227, "w": "contribute", "m": "v ．贡献，投稿，捐助"}, {"n": 228, "w": "concept", "m": "n ．概念"}, {"n": 229, "w": "concert", "m": "n ．音乐会"}, {"n": 230, "w": "conflict", "m": "n ．冲突"}, {"n": 231, "w": "decade", "m": "n ．十年"}, {"n": 232, "w": "sincere", "m": "adj ．真诚的"}, {"n": 233, "w": "constant", "m": "adj ．持续不断的，不变的"}, {"n": 234, "w": "conduct", "m": "v ．实施，引导"}, {"n": 235, "w": "overcome", "m": "v ．战胜，克服"}, {"n": 236, "w": "recycle", "m": "v ．回收，使再循环，再利用"}, {"n": 237, "w": "translate", "m": "v ．翻译"}, {"n": 238, "w": "fond", "m": "adj ．喜欢的（of）"}, {"n": 239, "w": "grateful", "m": "adj ．感激的（to）"}, {"n": 240, "w": "guard", "m": "v ．保卫；n ．看守"}, {"n": 241, "w": "motivate", "m": "v ．激发，刺激"}, {"n": 242, "w": "pause", "m": "v ．停顿；n ．暂停"}, {"n": 243, "w": "celebrate", "m": "v ．庆祝"}, {"n": 244, "w": "trick", "m": "v ．欺骗；n ．诡计"}, {"n": 245, "w": "anxiety", "m": "n ．焦虑，渴望"}, {"n": 246, "w": "debate", "m": "v ．辩论；n ．辩论"}, {"n": 247, "w": "delay", "m": "v ．推迟；n ．耽搁"}, {"n": 248, "w": "deserve", "m": "v ．值得，应受，应得"}, {"n": 249, "w": "schedule", "m": "n ．时间表；v ．安排，预定"}, {"n": 250, "w": "specific", "m": "adj ．特定的，具体的，确切的"}, {"n": 251, "w": "concentrate", "m": "v ．专心，集中（on）"}, {"n": 252, "w": "quit", "m": "v ．停止，放弃，退出"}, {"n": 253, "w": "stare", "m": "v ．凝视（at）"}, {"n": 254, "w": "sympathy", "m": "n ．同情"}, {"n": 255, "w": "alternative", "m": "adj ．另一可选用的；n ．可能性之一"}, {"n": 256, "w": "analyze", "m": "v ．分析"}, {"n": 257, "w": "ancestor", "m": "n ．祖宗，祖先"}, {"n": 258, "w": "aspect", "m": "n ．方面"}, {"n": 259, "w": "disability", "m": "n ．残疾"}, {"n": 260, "w": "admire", "m": "v ．钦佩，羡慕"}, {"n": 261, "w": "adolescent", "m": "adj ．青春期的；n ．青少年"}, {"n": 262, "w": "faithfully", "m": "adv ．忠实地"}, {"n": 263, "w": "previous", "m": "adj ．以前的，前面的"}, {"n": 264, "w": "reliable", "m": "adj ．可靠的，可信赖的"}, {"n": 265, "w": "legal", "m": "adj ．合法的，法律的"}, {"n": 266, "w": "compete", "m": "v ．比赛，竞争"}, {"n": 267, "w": "symbol", "m": "n ．象征，符号"}, {"n": 268, "w": "simplified", "m": "adj. 简化的，简洁的"}, {"n": 269, "w": "apologize", "m": "v ．道歉"}, {"n": 270, "w": "mistaken", "m": "adj ．错误的"}, {"n": 271, "w": "vehicle", "m": "n ．车辆，交通工具"}, {"n": 272, "w": "brief", "m": "adj ．短暂的，简短的"}, {"n": 273, "w": "sharp", "m": "adj ．急剧的，锋利的，灵敏的"}, {"n": 274, "w": "ordinary", "m": "adj ．平凡的，普通的"}, {"n": 275, "w": "absorb", "m": "v ．吸收，吸引"}, {"n": 276, "w": "ceremony", "m": "n ．典礼，仪式"}, {"n": 277, "w": "consequence", "m": "n ．后果"}, {"n": 278, "w": "citizen", "m": "n ．市民"}, {"n": 279, "w": "violence", "m": "n ．暴力"}, {"n": 280, "w": "bid", "m": "v ．出价，投标"}, {"n": 281, "w": "bitter", "m": "adj ．苦的，痛苦的，辛酸的；激烈的，充满敌意的"}, {"n": 282, "w": "shame", "m": "n ．羞愧"}, {"n": 283, "w": "bury", "m": "v ．埋葬"}, {"n": 284, "w": "accurate", "m": "adj ．精确的"}, {"n": 285, "w": "adapt", "m": "v ．适应（to），改编"}, {"n": 286, "w": "regardless", "m": "adv ．不管怎样，无论如何"}, {"n": 287, "w": "commercial", "m": "adj ．商业的 n ．（商业）广告"}, {"n": 288, "w": "confidence", "m": "n ．信心"}, {"n": 289, "w": "amaze", "m": "v ．使吃惊"}, {"n": 290, "w": "amuse", "m": "v ．娱乐，使发笑"}, {"n": 291, "w": "attach", "m": "v ．附上，系上（to）"}, {"n": 292, "w": "typical", "m": "adj ．特有的，典型的"}, {"n": 293, "w": "occasion", "m": "n ．场合，时机"}, {"n": 294, "w": "cautious", "m": "adj ．谨慎的，小心的"}, {"n": 295, "w": "expose", "m": "v ．揭露，暴露，显示，展示"}, {"n": 296, "w": "political", "m": "adj ．政治的"}, {"n": 297, "w": "convenient", "m": "adj ．方便的"}, {"n": 298, "w": "assess", "m": "v ．评定，评估，估算"}, {"n": 299, "w": "astonish", "m": "v ．使惊讶"}, {"n": 300, "w": "guarantee", "m": "v ．保证；n ．保证"}, {"n": 301, "w": "decline", "m": "v ．下降；拒绝；n ．衰落"}, {"n": 302, "w": "background", "m": "n ．背景"}, {"n": 303, "w": "mysterious", "m": "adj ．神秘的"}, {"n": 304, "w": "block", "m": "n ．街区；v ．阻塞，封锁"}, {"n": 305, "w": "emergency", "m": "n ．紧急情况"}, {"n": 306, "w": "sink", "m": "v ．下沉，陷入（into）"}, {"n": 307, "w": "abandon", "m": "v ．放弃，抛弃"}, {"n": 308, "w": "adjust", "m": "v ．调节，使适应（to）"}, {"n": 309, "w": "capital", "m": "n ．首都，资本；adj ．大写的，资本的"}, {"n": 310, "w": "evaluate", "m": "v ．评价"}, {"n": 311, "w": "poison", "m": "v ．毒害；n ．毒药"}, {"n": 312, "w": "current", "m": "adj ．现在的，通用的，现行的 n. 水流，电流"}, {"n": 313, "w": "combine", "m": "v ．结合（with）"}, {"n": 314, "w": "sweep", "m": "v ．打扫，席卷"}, {"n": 315, "w": "trade", "m": "n ．贸易"}, {"n": 316, "w": "appointment", "m": "n ．约会，委派，任命"}, {"n": 317, "w": "guilty", "m": "adj ．内疚的（of），有罪的"}, {"n": 318, "w": "moral", "m": "adj ．道德的 n ．道德（标准）"}, {"n": 319, "w": "wander", "m": "v ．漫步，闲逛"}, {"n": 320, "w": "jog", "m": "v ．慢跑"}, {"n": 321, "w": "ensure", "m": "v ．确保"}, {"n": 322, "w": "poverty", "m": "n ．贫困"}, {"n": 323, "w": "precise", "m": "adj ．精确的"}, {"n": 324, "w": "conservation", "m": "n ．保护，保存，节约"}, {"n": 325, "w": "consult", "m": "v ．咨询，请教，商议"}, {"n": 326, "w": "crime", "m": "n ．罪行"}, {"n": 327, "w": "complex", "m": "adj ．复杂的 n. 建筑群，综合大楼"}, {"n": 328, "w": "forbid", "m": "v ．禁止"}, {"n": 329, "w": "federal", "m": "adj ．联邦的"}, {"n": 330, "w": "gap", "m": "n ．缺口，差距"}, {"n": 331, "w": "apparent", "m": "adj ．明显的"}, {"n": 332, "w": "unexpected", "m": "adj ．想不到的，意料之外的"}, {"n": 333, "w": "unwilling", "m": "adj ．不愿意的"}, {"n": 334, "w": "retire", "m": "v ．退休"}, {"n": 335, "w": "defend", "m": "v ．保卫，辩护"}, {"n": 336, "w": "withdraw", "m": "v ．撤回，取回"}, {"n": 337, "w": "participate", "m": "v ．参加，参与（in）"}, {"n": 338, "w": "enable", "m": "v ．使能够"}, {"n": 339, "w": "accompany", "m": "v ．陪伴；伴奏"}, {"n": 340, "w": "chief", "m": "adj ．主要的，首要的；n ．首领"}, {"n": 341, "w": "explode", "m": "v ．爆炸"}, {"n": 342, "w": "precious", "m": "adj ．珍贵的，宝贵的"}, {"n": 343, "w": "register", "m": "v ．注册，登记"}, {"n": 344, "w": "remark", "m": "v ．评论；n ．评论"}, {"n": 345, "w": "curiosity", "m": "n ．好奇心"}, {"n": 346, "w": "theory", "m": "n ．理论"}, {"n": 347, "w": "simplicity", "m": "n. 简单，朴素"}, {"n": 348, "w": "afford", "m": "v. 负担得起"}, {"n": 349, "w": "atmosphere", "m": "n ．大气，氛围"}, {"n": 350, "w": "household", "m": "n ．家庭"}, {"n": 351, "w": "humor", "m": "n ．幽默"}, {"n": 352, "w": "whisper", "m": "v ．耳语，私语"}, {"n": 353, "w": "wipe", "m": "v ．擦"}, {"n": 354, "w": "affection", "m": "n. 喜爱，喜欢"}, {"n": 355, "w": "significant", "m": "adj ．重要的；显著的"}, {"n": 356, "w": "region", "m": "n ．地区，范围"}, {"n": 357, "w": "addiction", "m": "n ．上瘾（to）"}, {"n": 358, "w": "facility", "m": "n ．设施，设备"}, {"n": 359, "w": "recall", "m": "v ．回忆"}, {"n": 360, "w": "remote", "m": "adj ．偏远的，偏僻的"}, {"n": 361, "w": "resist", "m": "v ．抵制，抵抗"}, {"n": 362, "w": "tax", "m": "n ．税"}, {"n": 363, "w": "fascinate", "m": "v ．使入迷"}, {"n": 364, "w": "ambition", "m": "n ．野心，抱负"}, {"n": 365, "w": "appeal", "m": "n ．呼吁；上诉 v ．吸引，呼吁（to）；"}, {"n": 366, "w": "associate", "m": "v ．联系；联想（with）；n ．同事，伙伴"}, {"n": 367, "w": "declare", "m": "v ．声明，宣布"}, {"n": 368, "w": "minor", "m": "adj ．较小的；次要的 n ．未成年人"}, {"n": 369, "w": "severe", "m": "adj ．严重的；剧烈的；严厉的"}, {"n": 370, "w": "slip", "m": "v ．滑倒；溜走"}, {"n": 371, "w": "academic", "m": "adj ．学术的，学院的 n ．学者"}, {"n": 372, "w": "pile", "m": "n ．堆，大量 v ．堆"}, {"n": 373, "w": "chain", "m": "n ．链条，一连串"}, {"n": 374, "w": "essential", "m": "adj ．本质的，重要的"}, {"n": 375, "w": "psychology", "m": "n ．心理，心理学"}, {"n": 376, "w": "reserve", "m": "v ．预订，保留；n ． 自然保护区"}, {"n": 377, "w": "consist", "m": "v ．由．．．组成"}, {"n": 378, "w": "contest", "m": "n ．竞赛；v ．竞赛"}, {"n": 379, "w": "command", "m": "v ．命令，指挥 n ．掌握，精通"}, {"n": 380, "w": "comprehension", "m": "n ．理解"}, {"n": 381, "w": "tough", "m": "adj ．艰难的，棘手的，坚强的"}, {"n": 382, "w": "trend", "m": "n ．趋势；v ．倾向"}, {"n": 383, "w": "assistant", "m": "n ．助手 adj ．辅助的"}, {"n": 384, "w": "bargain", "m": "n ．便宜货；v ．讨价还价"}, {"n": 385, "w": "destination", "m": "n ． 目的地"}, {"n": 386, "w": "adopt", "m": "v ．采用，收养"}, {"n": 387, "w": "cheat", "m": "n ．骗子；v ．欺骗"}, {"n": 388, "w": "cheque", "m": "n ．支票"}, {"n": 389, "w": "preserve", "m": "v ．保护，保存"}, {"n": 390, "w": "crisis", "m": "n ．危机"}, {"n": 391, "w": "confirm", "m": "v ．确定；证实"}, {"n": 392, "w": "foundation", "m": "n ．基金会，基础"}, {"n": 393, "w": "appropriate", "m": "adj ．适当的"}, {"n": 394, "w": "approve", "m": "v ．赞同，同意（of）"}, {"n": 395, "w": "astronaut", "m": "n ．宇航员"}, {"n": 396, "w": "routine", "m": "n ．例行公事；adj ．常规的，例行的"}, {"n": 397, "w": "impractical", "m": "adj ．不切实际的"}, {"n": 398, "w": "distinguish", "m": "v ．区别，辨别（from）"}, {"n": 399, "w": "vital", "m": "adj ．至关重要的"}, {"n": 400, "w": "absence", "m": "n ．缺乏，缺席"}, {"n": 401, "w": "temporary", "m": "adj ．暂时的"}, {"n": 402, "w": "architect", "m": "n ．建筑师"}, {"n": 403, "w": "universal", "m": "adj ．普遍的"}, {"n": 404, "w": "grasp", "m": "v ．领会，理解，抓住"}, {"n": 405, "w": "decrease", "m": "v ．降低；n ．降低"}, {"n": 406, "w": "beneficial", "m": "adj ．有益的（to）"}, {"n": 407, "w": "define", "m": "v ．下定义"}, {"n": 408, "w": "vast", "m": "adj ．广阔的，巨大的"}, {"n": 409, "w": "witness", "m": "v ． 目击，见证 n ． 目击者，证人"}, {"n": 410, "w": "affair", "m": "n ．事件"}, {"n": 411, "w": "acquire", "m": "v ．获得，学到"}, {"n": 412, "w": "certificate", "m": "n ．证书，执照"}, {"n": 413, "w": "champion", "m": "n ．冠军"}, {"n": 414, "w": "estimate", "m": "v ．估计"}, {"n": 415, "w": "refresh", "m": "v ．恢复精神，使振作"}, {"n": 416, "w": "contract", "m": "n ．合同；v ．签合同，订契约"}, {"n": 417, "w": "civil", "m": "adj ．国内的，公民的，文明的"}, {"n": 418, "w": "compose", "m": "v ．组成，编排，写作，作曲"}, {"n": 419, "w": "splendid", "m": "adj ．极好的，辉煌的"}, {"n": 420, "w": "strike", "m": "v ．打击;撞击，敲；n ．罢工"}, {"n": 421, "w": "threaten", "m": "v ．威胁"}, {"n": 422, "w": "transform", "m": "v ．转换，改变"}, {"n": 423, "w": "trial", "m": "v ．试验；n ．审讯"}, {"n": 424, "w": "fantasy", "m": "n ．幻想"}, {"n": 425, "w": "fetch", "m": "v ．取来"}, {"n": 426, "w": "frequently", "m": "adv ．频繁地"}, {"n": 427, "w": "glance", "m": "v ．扫视（at）；n ．一瞥"}, {"n": 428, "w": "assume", "m": "v ．假定，认为，承担"}, {"n": 429, "w": "uncertain", "m": "adj ．不确定的"}, {"n": 430, "w": "urban", "m": "adj ．城市的"}, {"n": 431, "w": "harbor", "m": "n ．港口"}, {"n": 432, "w": "harmony", "m": "n ．和谐"}, {"n": 433, "w": "identify", "m": "v ．识别，鉴定"}, {"n": 434, "w": "scratch", "m": "v ．抓"}, {"n": 435, "w": "burst", "m": "v ．爆发（into／out ），闯入"}, {"n": 436, "w": "cancel", "m": "v ．取消 n ．取消"}, {"n": 437, "w": "skip", "m": "v ．跳过，略过"}, {"n": 438, "w": "pedestrian", "m": "n ．行人，步行者adj ．徒步的"}, {"n": 439, "w": "casual", "m": "adj ．漫不经心的，偶然的，不正式的"}, {"n": 440, "w": "erupt", "m": "v ．喷发，爆发"}, {"n": 441, "w": "principle", "m": "n ．原则，行为准则，原理"}, {"n": 442, "w": "loose", "m": "adj ．宽松的，松散的"}, {"n": 443, "w": "correspond", "m": "v ．符合，相一致，通信"}, {"n": 444, "w": "advocate", "m": "v ．提倡，主张；n.拥护者；辩护人"}, {"n": 445, "w": "ashamed", "m": "adj ．感到惭愧的（of）"}, {"n": 446, "w": "automatic", "m": "adj ． 自动的"}, {"n": 447, "w": "decorate", "m": "v ．装饰"}, {"n": 448, "w": "rough", "m": "adj ．粗糙的，艰难的 v ．使粗糙"}, {"n": 449, "w": "honorable", "m": "adj ．光荣的"}, {"n": 450, "w": "illegal", "m": "adj ．非法的"}, {"n": 451, "w": "negotiate", "m": "v ．协商（with）"}, {"n": 452, "w": "vivid", "m": "adj ．生动的，鲜明的"}, {"n": 453, "w": "scan", "m": "v ．扫描，浏览"}, {"n": 454, "w": "sculpture", "m": "n ．雕塑"}, {"n": 455, "w": "selfish", "m": "adj ． 自私的"}, {"n": 456, "w": "burden", "m": "n ．负担；v ．使．．．负重"}, {"n": 457, "w": "absolute", "m": "adj ．绝对的，完全的"}, {"n": 458, "w": "accomplish", "m": "v ．实现，完成，达到"}, {"n": 459, "w": "accuse", "m": "v ．控告（of），指责"}, {"n": 460, "w": "administration", "m": "n ．管理，行政"}, {"n": 461, "w": "reject", "m": "v ．拒绝，排斥，抛弃，消除"}, {"n": 462, "w": "mild", "m": "adj ．轻微的，温和的"}, {"n": 463, "w": "symptom", "m": "n ．征兆，症状"}, {"n": 464, "w": "treasure", "m": "n ．财富v ．珍爱，重视"}, {"n": 465, "w": "foster", "m": "v ．培养"}, {"n": 466, "w": "freezing", "m": "adj ．冰冻的，严寒的"}, {"n": 467, "w": "annual", "m": "adj ．每年的"}, {"n": 468, "w": "antique", "m": "adj ．古老的；n ．古董"}, {"n": 469, "w": "arise", "m": "v ．出现，产生"}, {"n": 470, "w": "unemployment", "m": "n ．失业"}, {"n": 471, "w": "gravity", "m": "n ．重力"}, {"n": 472, "w": "scare", "m": "v ．使惊吓"}, {"n": 473, "w": "murder", "m": "n ．谋杀；v ．谋杀"}, {"n": 474, "w": "noble", "m": "adj ．高贵的，贵族的"}, {"n": 475, "w": "desperate", "m": "adj ．绝望的，极度渴望的，不顾一切的"}, {"n": 476, "w": "weaken", "m": "v ．削弱"}, {"n": 477, "w": "seize", "m": "v ．抓住，夺取"}, {"n": 478, "w": "acknowledge", "m": "v ．告知收到；承认，认可；致谢"}, {"n": 479, "w": "payment", "m": "n ．支付，报酬，报偿"}, {"n": 480, "w": "procedure", "m": "n ．程序，手续"}, {"n": 481, "w": "contemporary", "m": "adj ．当代的，同时代的"}, {"n": 482, "w": "cooperate", "m": "v ．合作（with）"}, {"n": 483, "w": "classify", "m": "v ．分类"}, {"n": 484, "w": "tight", "m": "adj ．紧的，严厉的"}, {"n": 485, "w": "fierce", "m": "adj ．强烈的，凶猛的"}, {"n": 486, "w": "flexible", "m": "adj ．灵活的，柔弱的"}, {"n": 487, "w": "fortunate", "m": "adj ．幸运的"}, {"n": 488, "w": "aggressive", "m": "adj ．好斗的，上进的，有进取心的"}, {"n": 489, "w": "anniversary", "m": "n ．周年纪念"}, {"n": 490, "w": "undoubtedly", "m": "adv ．无疑地"}, {"n": 491, "w": "deed", "m": "n ．行为"}, {"n": 492, "w": "barely", "m": "adv ．几乎不，仅仅，贫乏地"}, {"n": 493, "w": "salary", "m": "n ．薪水"}, {"n": 494, "w": "hurricane", "m": "n ．飓风"}, {"n": 495, "w": "beneath", "m": "prep ．在．．．之下"}, {"n": 496, "w": "brilliant", "m": "adj ．卓越的，杰出的"}, {"n": 497, "w": "shortcoming", "m": "n ．缺点"}, {"n": 498, "w": "optional", "m": "adj ．任选的，随意的"}, {"n": 499, "w": "calculate", "m": "v ．计算"}, {"n": 500, "w": "permanent", "m": "adj ．永久的"}, {"n": 501, "w": "justice", "m": "n ．正义"}, {"n": 502, "w": "pure", "m": "adj ．纯的，纯粹的"}, {"n": 503, "w": "reform", "m": "v ．改革；n ．改革"}, {"n": 504, "w": "clarify", "m": "v ．使清楚易懂，澄清"}, {"n": 505, "w": "fasten", "m": "v ．使固定，系，扣紧（to）"}, {"n": 506, "w": "arrest", "m": "v ．逮捕；n ．逮捕"}, {"n": 507, "w": "unbelievable", "m": "adj ．难以置信的"}, {"n": 508, "w": "unconscious", "m": "adj ．无知觉的，无意识的，不省人事的"}, {"n": 509, "w": "unforgettable", "m": "adj ．难忘的"}, {"n": 510, "w": "deadline", "m": "n ．截止时间"}, {"n": 511, "w": "immigrant", "m": "n ．移民"}, {"n": 512, "w": "shrink", "m": "v ．缩水，收缩，减少"}, {"n": 513, "w": "skeptical", "m": "adj ．怀疑的"}, {"n": 514, "w": "adorable", "m": "adj. 可爱的，讨人喜欢的"}, {"n": 515, "w": "abuse", "m": "n ．滥用；虐待 v ．滥用，虐待"}, {"n": 516, "w": "accumulate", "m": "v ．积累"}, {"n": 517, "w": "cater", "m": "v ．迎合（to），为．．．提供饮食"}, {"n": 518, "w": "fancy", "m": "v ．想象，喜欢 adj. 时髦的，华丽的"}, {"n": 519, "w": "portable", "m": "adj ．手提式的，便携的"}, {"n": 520, "w": "summarize", "m": "v ．概述"}, {"n": 521, "w": "superior", "m": "adj ．上层的，较高的，优越的"}, {"n": 522, "w": "thoroughly", "m": "adv ．彻底地"}, {"n": 523, "w": "fundamental", "m": "adj ．基本的，重要的；n ．基础原则"}, {"n": 524, "w": "appetite", "m": "n ．食欲（for），嗜好"}, {"n": 525, "w": "awful", "m": "adj ．糟糕的，可怕的"}, {"n": 526, "w": "vain", "m": "adj ．徒劳的"}, {"n": 527, "w": "restless", "m": "adj ．不安的"}, {"n": 528, "w": "offence", "m": "n ．冒犯，犯罪"}, {"n": 529, "w": "delicate", "m": "adj ．脆弱的，精细的，美味的"}, {"n": 530, "w": "breakthrough", "m": "n ．突破"}, {"n": 531, "w": "accent", "m": "n ． 口音，重音"}, {"n": 532, "w": "adequate", "m": "adj ．足够的"}, {"n": 533, "w": "pavement", "m": "n ．人行道"}, {"n": 534, "w": "prejudice", "m": "n ．偏见"}, {"n": 535, "w": "resemble", "m": "v ．与．．．相似"}, {"n": 536, "w": "mature", "m": "adj ．成熟的"}, {"n": 537, "w": "latter", "m": "adj ．后者的"}, {"n": 538, "w": "tolerate", "m": "v ．容忍，忍受"}, {"n": 539, "w": "approximately", "m": "adv ．大约地，近似地"}, {"n": 540, "w": "artificial", "m": "adj ．人造的，人工的"}, {"n": 541, "w": "athletic", "m": "adj ．运动的，健壮的"}, {"n": 542, "w": "awkward", "m": "adj ．尴尬的，笨拙的"}, {"n": 543, "w": "damp", "m": "adj ．潮湿的"}, {"n": 544, "w": "dash", "m": "v ．猛冲；n ．猛冲，短跑"}, {"n": 545, "w": "restrict", "m": "v ．限制，约束"}, {"n": 546, "w": "sacrifice", "m": "v ．牺牲（for） n.牺牲"}, {"n": 547, "w": "miracle", "m": "n ．奇迹"}, {"n": 548, "w": "depart", "m": "v ．离开"}, {"n": 549, "w": "adore", "m": "v ．爱慕，崇拜"}, {"n": 550, "w": "category", "m": "n ．种类"}, {"n": 551, "w": "pregnant", "m": "adj ．怀孕的"}, {"n": 552, "w": "random", "m": "adj ．随机的"}, {"n": 553, "w": "leak", "m": "v ．渗出，泄露"}, {"n": 554, "w": "starve", "m": "v ．使挨饿"}, {"n": 555, "w": "tourism", "m": "n ．旅游业"}, {"n": 556, "w": "allocate", "m": "v ．分配"}, {"n": 557, "w": "angle", "m": "n ．角度"}, {"n": 558, "w": "boundary", "m": "n ．边界，分界线"}, {"n": 559, "w": "slim", "m": "adj ．苗条的；v ．变苗条"}, {"n": 560, "w": "abnormal", "m": "adj ．不正常的，变态的"}, {"n": 561, "w": "abundant", "m": "adj ．丰富的，充裕的，大量的"}, {"n": 562, "w": "persist", "m": "v ．坚持（in）"}, {"n": 563, "w": "lately", "m": "adv ．最近"}, {"n": 564, "w": "lighten", "m": "v ．照亮，使轻松"}, {"n": 565, "w": "conscience", "m": "n ． 良心，是非感"}, {"n": 566, "w": "ambiguous", "m": "adj ．模棱两可的"}, {"n": 567, "w": "delete", "m": "v ．删除"}, {"n": 568, "w": "bound", "m": "adj ．必定的；n ．范围，边界"}, {"n": 569, "w": "anticipate", "m": "v. 期待，预料"}, {"n": 570, "w": "farmhand", "m": "n. 农场工人"}, {"n": 571, "w": "crowd", "m": "n.⼈群；观众；v.挤满"}, {"n": 572, "w": "fate", "m": "n.  命运"}, {"n": 573, "w": "greatness", "m": "n.伟大"}, {"n": 574, "w": "fame", "m": "n.名声，传闻"}, {"n": 575, "w": "rule", "m": "n.统治;规则 v ．统治"}, {"n": 576, "w": "midday", "m": "n. 中午"}, {"n": 577, "w": "curtain", "m": "n.  窗帘"}, {"n": 578, "w": "inspection", "m": "n.检查，审查"}, {"n": 579, "w": "pipe", "m": "n.  管子"}, {"n": 580, "w": "embarrassment", "m": "n.尴尬"}, {"n": 581, "w": "indication", "m": "n.迹象"}, {"n": 582, "w": "teammate", "m": "n. 队友"}, {"n": 583, "w": "precise", "m": "adj. 准确的，确切的；严谨的，一丝不苟的"}, {"n": 584, "w": "surgery", "m": "n.外科手术"}, {"n": 585, "w": "acquaintance", "m": "n.结识；相识的⼈"}, {"n": 586, "w": "companion", "m": "n.伴侣；同伴关系"}, {"n": 587, "w": "bond", "m": "n.纽带；"}, {"n": 588, "w": "castle", "m": "n.   城堡"}, {"n": 589, "w": "feature", "m": "n.特征，特点 v. 以 …为特征/特点"}, {"n": 590, "w": "protest", "m": "n.   抗议；反对"}, {"n": 591, "w": "gesture", "m": "n.手势；姿势"}, {"n": 592, "w": "panic", "m": "n.恐慌"}, {"n": 593, "w": "amateur", "m": "n.业余爱好者"}, {"n": 594, "w": "existence", "m": "n.存在；生存"}, {"n": 595, "w": "toughness", "m": "n.坚韧，强健；艰难"}, {"n": 596, "w": "hesitation", "m": "n.犹豫；疑虑"}, {"n": 597, "w": "persistence", "m": "n.坚持不懈；继续存在"}, {"n": 598, "w": "prior", "m": "adj. 在先的，在前的；优于 … 的（to）"}, {"n": 599, "w": "loyalty", "m": "n.忠诚；忠心"}, {"n": 600, "w": "approval", "m": "n.赞同；批准"}, {"n": 601, "w": "election", "m": "n.选举"}, {"n": 602, "w": "interview", "m": "n.面试；面谈"}, {"n": 603, "w": "mender", "m": "n.修理者"}, {"n": 604, "w": "appreciation", "m": "n.感谢；欣赏"}, {"n": 605, "w": "maker", "m": "n.制造者；制造商"}, {"n": 606, "w": "incident", "m": "n.发生的事；冲突"}, {"n": 607, "w": "delivery", "m": "n.发送；投递；发送物"}, {"n": 608, "w": "wildness", "m": "n.荒野；野生；狂放不羁"}, {"n": 609, "w": "nutrient", "m": "n.营养物"}, {"n": 610, "w": "steak", "m": "n.牛排；肉块"}, {"n": 611, "w": "item", "m": "n.物品；项目"}, {"n": 612, "w": "belongings", "m": "n.财物；所有物"}, {"n": 613, "w": "liberty", "m": "n. 自由；自由权"}, {"n": 614, "w": "affection", "m": "n.喜爱；忠爱"}, {"n": 615, "w": "ray", "m": "n.光线，射线"}, {"n": 616, "w": "blanket", "m": "n.毯子；v.覆盖"}, {"n": 617, "w": "beholder", "m": "n.观看者，旁观者"}, {"n": 618, "w": "flame", "m": "n.火焰"}, {"n": 619, "w": "assessment", "m": "n.估计；评估"}, {"n": 620, "w": "management", "m": "n.管理；经营"}, {"n": 621, "w": "employment", "m": "n.雇佣"}, {"n": 622, "w": "degree", "m": "n.学位"}, {"n": 623, "w": "economics", "m": "n.经济学；经济情况"}, {"n": 624, "w": "ideal", "m": "adj.理想的;  n.典范；原则"}, {"n": 625, "w": "sufficient", "m": "adj. 足够的，充分的"}, {"n": 626, "w": "allowance", "m": "n.津贴；零花钱"}, {"n": 627, "w": "admiration", "m": "n.敬佩"}, {"n": 628, "w": "cart", "m": "n.手推车"}, {"n": 629, "w": "scream", "m": "n.尖叫"}, {"n": 630, "w": "bouquet", "m": "n. 花束；赞扬"}, {"n": 631, "w": "devotion", "m": "n.忠诚；挚爱；投⼊"}, {"n": 632, "w": "resignation", "m": "n.   辞职"}, {"n": 633, "w": "priority", "m": "n. 优先级，优先考虑的事"}, {"n": 634, "w": "misfortune", "m": "n.不幸"}, {"n": 635, "w": "deposit", "m": "n.定金，押金"}, {"n": 636, "w": "restriction", "m": "n. 限制，约束"}, {"n": 637, "w": "opponent", "m": "n. 对手，敌手；反对者"}, {"n": 638, "w": "passport", "m": "n.护照"}, {"n": 639, "w": "folk", "m": "n. 人们，亲属 adj.民间的"}, {"n": 640, "w": "mission", "m": "n.任务"}, {"n": 641, "w": "nevertheless", "m": "adv. 然而，但是"}, {"n": 642, "w": "panel", "m": "n. 面板"}, {"n": 643, "w": "military", "m": "adj. 军事的，军人的，军方的 n. 军人，军方（the ~）"}, {"n": 644, "w": "confirmation", "m": "n.证实，确认"}, {"n": 645, "w": "bomb", "m": "n.炸弹"}, {"n": 646, "w": "luxury", "m": "n. 奢侈品"}, {"n": 647, "w": "bench", "m": "n.长凳"}, {"n": 648, "w": "fence", "m": "n.栅栏"}, {"n": 649, "w": "label", "m": "v. 贴标签，把 …称为 n.标签"}, {"n": 650, "w": "frustration", "m": "n.失望，沮丧，挫败"}, {"n": 651, "w": "will", "m": "n.意志力"}, {"n": 652, "w": "niece", "m": "n.侄女"}, {"n": 653, "w": "tape", "m": "n.磁带"}, {"n": 654, "w": "investment", "m": "n.投资"}, {"n": 655, "w": "literally", "m": "adv. 字面意思地；确实地"}, {"n": 656, "w": "loan", "m": "n. 贷款"}, {"n": 657, "w": "border", "m": "n.边界"}, {"n": 658, "w": "rail", "m": "n.栏杆，扶手"}, {"n": 659, "w": "relay", "m": "n.接力"}, {"n": 660, "w": "journal", "m": "n. 日志，日记；期刊，杂志"}, {"n": 661, "w": "score", "m": "n.得分，分数 v. 得分"}, {"n": 662, "w": "viewer", "m": "n.观众，观察者"}, {"n": 663, "w": "brush", "m": "n.刷子，画笔"}, {"n": 664, "w": "ease", "m": "n.安逸, 自如"}, {"n": 665, "w": "justify", "m": "v. 为 …辩护；证明 …有道理/正当"}, {"n": 666, "w": "rope", "m": "n. 绳"}, {"n": 667, "w": "precipice", "m": "n.峭壁"}, {"n": 668, "w": "crevasse", "m": "n.裂缝"}, {"n": 669, "w": "joint", "m": "adj. 共同的，联合的 n.连接处；关节"}, {"n": 670, "w": "logical", "m": "adj. 合乎情理的，符合逻辑的(=reasonable)"}, {"n": 671, "w": "consumer", "m": "口n.消费者，顾客"}, {"n": 672, "w": "brand", "m": "n. 商标，牌子"}, {"n": 673, "w": "intense", "m": "adj. 强烈的，激烈的"}, {"n": 674, "w": "evidence", "m": "n.证据;迹象"}, {"n": 675, "w": "career", "m": "n.职业;生涯"}, {"n": 676, "w": "pity", "m": "n. 怜悯;同情"}, {"n": 677, "w": "rest", "m": "n.休息;剩余部分"}, {"n": 678, "w": "disease", "m": "n.疾病;弊端"}, {"n": 679, "w": "recovery", "m": "n.恢复，复原"}, {"n": 680, "w": "intelligent", "m": "adj. 聪颖的，有才智的，机智的"}, {"n": 681, "w": "permission", "m": "n.允许；批准"}, {"n": 682, "w": "editor", "m": "n.编辑，编者"}, {"n": 683, "w": "challenge", "m": "n.挑战；质疑"}, {"n": 684, "w": "impact", "m": "n.影响；碰撞"}, {"n": 685, "w": "mood", "m": "n. 心情；语气"}, {"n": 686, "w": "interpret", "m": "v. 做口译，当翻译；解释，说明"}, {"n": 687, "w": "innovation", "m": "n. 改革，创新"}, {"n": 688, "w": "reference", "m": "n.参考；参考书"}, {"n": 689, "w": "operator", "m": "n口.操作员；经营者"}, {"n": 690, "w": "mask", "m": "n.面具"}, {"n": 691, "w": "mark", "m": "n口.记号；斑点"}, {"n": 692, "w": "inspiration", "m": "n口.灵感；吸气"}, {"n": 693, "w": "wallet", "m": "n口.钱包，皮夹子"}, {"n": 694, "w": "reputation", "m": "n口.名气，名声"}, {"n": 695, "w": "origin", "m": "n口.出身;起源"}, {"n": 696, "w": "relief", "m": "口n.宽慰，安⼼"}, {"n": 697, "w": "pride", "m": "n口.骄傲；自尊"}, {"n": 698, "w": "interpretor", "m": "n. 口译员"}, {"n": 699, "w": "translater", "m": "n. 翻译员"}, {"n": 700, "w": "agent", "m": "n.代理人;代理商"}, {"n": 701, "w": "owner", "m": "n.物主，所有人"}, {"n": 702, "w": "humble", "m": "adj. 谦逊的；卑微的"}, {"n": 703, "w": "regulation", "m": "n.规则；管理"}, {"n": 704, "w": "standard", "m": "n.标准，规格"}, {"n": 705, "w": "policy", "m": "n.政策；策略"}, {"n": 706, "w": "motivation", "m": "n.动机；动力"}, {"n": 707, "w": "campaign", "m": "n.  运动；战役"}, {"n": 708, "w": "disaster", "m": "n.灾难"}, {"n": 709, "w": "tutor", "m": "n.导师;家庭教师"}, {"n": 710, "w": "infection", "m": "n. 传染，感染"}, {"n": 711, "w": "privilege", "m": "n.特权"}, {"n": 712, "w": "threat", "m": "n.威胁"}, {"n": 713, "w": "handkerchief", "m": "n. 手帕"}, {"n": 714, "w": "relative", "m": "n.亲戚 adj.相关的"}, {"n": 715, "w": "couple", "m": "n.一对，夫妻"}, {"n": 716, "w": "feather", "m": "n.羽毛"}, {"n": 717, "w": "entertainment", "m": "n.娱乐节目;娱乐"}, {"n": 718, "w": "clinic", "m": "n.诊所，门诊部"}, {"n": 719, "w": "issue", "m": "n. 问题"}, {"n": 720, "w": "shelter", "m": "n.庇护，遮盖物 v. 保护（from）"}, {"n": 721, "w": "genuine", "m": "adj. 真诚的；真正的"}, {"n": 722, "w": "circumstance", "m": "n.环境"}, {"n": 723, "w": "trail", "m": "n.小径"}, {"n": 724, "w": "harmonious", "m": "adj. 和谐的"}, {"n": 725, "w": "finance", "m": "n. 金融，财政"}, {"n": 726, "w": "operation", "m": "n.操作"}, {"n": 727, "w": "facilitate", "m": "v. 促进，使便利"}, {"n": 728, "w": "extinction", "m": "n. 灭绝，绝种"}, {"n": 729, "w": "thrill", "m": "n.激动，震颤，紧张"}, {"n": 730, "w": "exposure", "m": "n. 暴露，揭露；接触"}, {"n": 731, "w": "claim", "m": "n.声称，宣告 v.索赔，索取；声明，声称"}, {"n": 732, "w": "internal", "m": "adj. 内部的，里面的"}, {"n": 733, "w": "trap", "m": "n. 陷阱；v.使 … 陷入圈套，使中计"}, {"n": 734, "w": "external", "m": "adj. 外部的，外面的"}, {"n": 735, "w": "flavor", "m": "n. 味道，风味；特点，特色"}, {"n": 736, "w": "tease", "m": "v.取笑，戏弄"}, {"n": 737, "w": "run", "m": "v.延续，传播；运营"}, {"n": 738, "w": "freeze", "m": "v. 冻结，结冰；呆住不动"}, {"n": 739, "w": "fade", "m": "v. 褪色；变淡；消失"}, {"n": 740, "w": "strategy", "m": "n. 战略，策略"}, {"n": 741, "w": "view", "m": "v.看待"}, {"n": 742, "w": "stimulate", "m": "v. 刺激；激励，促进"}, {"n": 743, "w": "interact", "m": "v.相互影响；交流"}, {"n": 744, "w": "pursue", "m": "v.追逐；追求"}, {"n": 745, "w": "exhaust", "m": "v.使疲劳；耗尽；详细讨论"}, {"n": 746, "w": "demand", "m": "v. 强烈要求"}, {"n": 747, "w": "stable", "m": "adj. 稳定的，牢固的；稳重的"}, {"n": 748, "w": "frequency", "m": "n. 频率"}, {"n": 749, "w": "revalue", "m": "v.对...估价；使...升值"}, {"n": 750, "w": "fluency", "m": "n. 流利度"}, {"n": 751, "w": "describe", "m": "v.描述；形容"}, {"n": 752, "w": "entitle", "m": "v. 给 …称号；给予 …权利/资格"}, {"n": 753, "w": "chase", "m": "v.追赶；追求"}, {"n": 754, "w": "indicate", "m": "v口.表明；指示"}, {"n": 755, "w": "rub", "m": "v.按摩，摩擦，擦拭"}, {"n": 756, "w": "expand", "m": "v.扩大，扩展，增加"}, {"n": 757, "w": "exceptional", "m": "adj. 卓越的，杰出的；罕见的"}, {"n": 758, "w": "engage", "m": "v. 使参与；雇佣，使从事"}, {"n": 759, "w": "encounter", "m": "v. 偶遇（人），遭遇（问题）"}, {"n": 760, "w": "suspect", "m": "v.推测；质疑 n.嫌疑人"}, {"n": 761, "w": "emerge", "m": "v. 出现，浮现；冒出，暴露"}, {"n": 762, "w": "emphasis", "m": "n. 强调，重视"}, {"n": 763, "w": "dramatic", "m": "adj. 戏剧性的；巨大突然的，急剧的"}, {"n": 764, "w": "twist", "m": "v.转动；扭曲"}, {"n": 765, "w": "stretch", "m": "v.舒展；撑大"}, {"n": 766, "w": "clap", "m": "v.鼓掌"}, {"n": 767, "w": "relieve", "m": "v.解脱；减轻；宽慰"}, {"n": 768, "w": "sign", "m": "v.打手语"}, {"n": 769, "w": "chair", "m": "v.主持（会议，讨论）n.椅子；主席"}, {"n": 770, "w": "owe", "m": "v.欠（钱），负（债）"}, {"n": 771, "w": "drought", "m": "n. 旱灾"}, {"n": 772, "w": "substain", "m": "v. 维持，保持"}, {"n": 773, "w": "convince", "m": "v.信服，说服"}, {"n": 774, "w": "suspend", "m": "v. 悬挂；停职，使暂时停学；推迟，暂停"}, {"n": 775, "w": "flood", "m": "v. 涌进 n. 洪水"}, {"n": 776, "w": "betray", "m": "v.背叛"}, {"n": 777, "w": "deny", "m": "v. 否认"}, {"n": 778, "w": "duration", "m": "n. 期间（=period）"}, {"n": 779, "w": "personal", "m": "adj．私人的，个人的"}, {"n": 780, "w": "occupy", "m": "v. 占有，拥有"}, {"n": 781, "w": "tie", "m": "v ．系，联系，n ．关系"}, {"n": 782, "w": "still", "m": "adj ．静止的 ，不动的，温柔的；adv ．甚至，仍然"}, {"n": 783, "w": "crash", "m": "v.坠毁"}, {"n": 784, "w": "discourage", "m": "v.使泄气"}, {"n": 785, "w": "postpone", "m": "v.推迟"}, {"n": 786, "w": "efficient", "m": "adj. 效率高的，能干的"}, {"n": 787, "w": "insist", "m": "v.坚持认为，坚决要求"}, {"n": 788, "w": "see", "m": "v.  想象"}, {"n": 789, "w": "distribution", "m": "n. 分布，分发，分配"}, {"n": 790, "w": "qualify", "m": "v.有资格，有权利，配得上"}, {"n": 791, "w": "domestic", "m": "adj. 国内的，家庭的，驯养的"}, {"n": 792, "w": "extinct", "m": "adj. 灭绝的，绝种的，绝迹的"}, {"n": 793, "w": "bite", "m": "v.咬"}, {"n": 794, "w": "dominate", "m": "v. 统治，支配，控制（control）"}, {"n": 795, "w": "pick", "m": "v.挑选"}, {"n": 796, "w": "mutual", "m": "adj. 互相的"}, {"n": 797, "w": "defeat", "m": "v.击败，战胜"}, {"n": 798, "w": "offer", "m": "v ．提供，出价，愿意（做某事）n.提议，出价"}, {"n": 799, "w": "addition", "m": "n ．增加"}, {"n": 800, "w": "success", "m": "n ．成功"}, {"n": 801, "w": "divide", "m": "v.分隔；分开"}, {"n": 802, "w": "distinct", "m": "adj. 不同的；明显的"}, {"n": 803, "w": "respond", "m": "v.答复；回应"}, {"n": 804, "w": "domain", "m": "n. 范围，领地，范畴"}, {"n": 805, "w": "measure", "m": "v.措施；衡量"}, {"n": 806, "w": "decent", "m": "adj. 体面的，正派的，像样的"}, {"n": 807, "w": "interrupt", "m": "v.打断；暂停"}, {"n": 808, "w": "spoil", "m": "v.毁掉；败坏"}, {"n": 809, "w": "admit", "m": "v.承认；允许 …进入"}, {"n": 810, "w": "demonstrate", "m": "v. 显示，表明；示范，演示"}, {"n": 811, "w": "ignorant", "m": "adj.无知的，无礼的，不清楚的"}, {"n": 812, "w": "design", "m": "v.设计"}, {"n": 813, "w": "detect", "m": "v. 侦测，探测，发现"}, {"n": 814, "w": "depress", "m": "v. 使沮丧"}, {"n": 815, "w": "discipline", "m": "n. 纪律，学科 v.管教，惩处"}, {"n": 816, "w": "nod", "m": "v.点头；同意"}, {"n": 817, "w": "invest", "m": "v.投资"}, {"n": 818, "w": "calligraphy", "m": "n. 书法，书法艺术"}, {"n": 819, "w": "reply", "m": "v.答复；回应"}, {"n": 820, "w": "swear", "m": "v.发誓；宣誓"}, {"n": 821, "w": "form", "m": "n.形式；表格 v.形成，出现"}, {"n": 822, "w": "handwrite", "m": "v. 亲手写"}, {"n": 823, "w": "tackle", "m": "v. 解决；与 … 交涉/商谈"}, {"n": 824, "w": "uncover", "m": "v. 揭开，揭露"}, {"n": 825, "w": "client", "m": "n. 客户"}, {"n": 826, "w": "costume", "m": "n. 戏服，服装"}, {"n": 827, "w": "county", "m": "n. 县，郡"}, {"n": 828, "w": "consultation", "m": "n. 商量，磋商；咨询会"}, {"n": 829, "w": "slide", "m": "v.滑行"}, {"n": 830, "w": "consume", "m": "v. 消费，消耗"}, {"n": 831, "w": "capacity", "m": "n. 能力；容纳量"}, {"n": 832, "w": "distribute", "m": "v.分发；分销"}, {"n": 833, "w": "applaud", "m": "v.鼓掌；称赞"}, {"n": 834, "w": "appoint", "m": "v.任命；确定"}, {"n": 835, "w": "celebrity", "m": "n. 名人，明星；名流；名声"}, {"n": 836, "w": "cite", "m": "v. 引用；举例"}, {"n": 837, "w": "digest", "m": "v.消化；理解"}, {"n": 838, "w": "cease", "m": "v. 停止，终止"}, {"n": 839, "w": "award", "m": "v.奖学金；授予"}, {"n": 840, "w": "boost", "m": "v. 增加，增强；鼓励，激励"}, {"n": 841, "w": "barely", "m": "adv. 几乎不；仅仅，只有"}, {"n": 842, "w": "fix", "m": "v.使... 固定，安装；修理，维修"}, {"n": 843, "w": "tremble", "m": "v.颤抖；担心"}, {"n": 844, "w": "bounce", "m": "v. 反弹，弹起"}, {"n": 845, "w": "buffet", "m": "v. 连续猛击 n.自助餐"}, {"n": 846, "w": "addict", "m": "n. 吸毒上瘾者 v.使上瘾，使沉迷"}, {"n": 847, "w": "match", "m": "v. 比赛"}, {"n": 848, "w": "assign", "m": "v. 分配，分派，指派"}, {"n": 849, "w": "corporate", "m": "adj. 公司的，企业的；共同的，全体的 n. 公司，集团"}, {"n": 850, "w": "instruct", "m": "v.教导；吩咐"}, {"n": 851, "w": "serve", "m": "v.伺候；招待"}, {"n": 852, "w": "record", "m": "v.记录,录制 n.记录，记载"}, {"n": 853, "w": "joke", "m": "v.开玩笑"}, {"n": 854, "w": "rank", "m": "v.排列，分等级 n.等级，地位"}, {"n": 855, "w": "contestant", "m": "n. 比赛选手"}, {"n": 856, "w": "offend", "m": "v. 冒犯，使. 不愉快"}, {"n": 857, "w": "column", "m": "n. 专栏"}, {"n": 858, "w": "communist", "m": "n. 共产主义者 adj.共产主义的，共产党"}, {"n": 859, "w": "rescue", "m": "v.营救"}, {"n": 860, "w": "collapse", "m": "v. 突然倒塌；崩溃；晕倒"}, {"n": 861, "w": "punish", "m": "v.惩罚"}, {"n": 862, "w": "fire", "m": "v.点燃，解雇"}, {"n": 863, "w": "display", "m": "v.排列"}, {"n": 864, "w": "consult", "m": "v. 请教，咨询；商讨"}, {"n": 865, "w": "lift", "m": "v.举起，提升"}, {"n": 866, "w": "lie", "m": "v.躺，说谎"}, {"n": 867, "w": "pray", "m": "v.祈祷"}, {"n": 868, "w": "sponsor", "m": "v.赞助，发起"}, {"n": 869, "w": "quarrel", "m": "v.争吵"}, {"n": 870, "w": "expand", "m": "v.扩张"}, {"n": 871, "w": "stability", "m": "n. 稳定，稳固"}, {"n": 872, "w": "intend", "m": "v.打算，计划"}, {"n": 873, "w": "convey", "m": "v.传递"}, {"n": 874, "w": "crucial", "m": "adj. 至关重要的"}, {"n": 875, "w": "criticize", "m": "v. 批评，责备"}, {"n": 876, "w": "establish", "m": "v. 建立，创办"}, {"n": 877, "w": "investigate", "m": "v.调查"}, {"n": 878, "w": "enhance", "m": "v. 增强，加强"}, {"n": 879, "w": "incredible", "m": "adj. 难以置信的；极好的，极大的"}, {"n": 880, "w": "rush", "m": "v.催促；冲向"}, {"n": 881, "w": "guideline", "m": "n. 指导原则"}, {"n": 882, "w": "generate", "m": "v. 引起；产生；发电"}, {"n": 883, "w": "consumption", "m": "n. 消耗，消费"}, {"n": 884, "w": "genius", "m": "n. 天才"}, {"n": 885, "w": "sob", "m": "v.啜泣"}, {"n": 886, "w": "highlight", "m": "v. 强调，突出 n. 最精彩的部分"}, {"n": 887, "w": "identical", "m": "adj. 完全相同的"}, {"n": 888, "w": "grant", "m": "v.授予，给予"}, {"n": 889, "w": "illustrate", "m": "v. 举例说明；给 …加插图"}, {"n": 890, "w": "submit", "m": "v.使服从，主张"}, {"n": 891, "w": "inspect", "m": "v.检查"}, {"n": 892, "w": "extend", "m": "v. 延伸，扩⼤"}, {"n": 893, "w": "initiative", "m": "n. 措施，倡议；主动性，主动权"}, {"n": 894, "w": "neglect", "m": "v.忽略"}, {"n": 895, "w": "initial", "m": "adj. 最初的，开始的"}, {"n": 896, "w": "inquire", "m": "v.询问，打听"}, {"n": 897, "w": "disturb", "m": "v.打扰，妨碍"}, {"n": 898, "w": "intervene", "m": "v. 干扰，干预，干涉"}, {"n": 899, "w": "preview", "m": "v.预习，预览"}, {"n": 900, "w": "board", "m": "v. 寄宿；上船，上飞机； n.木板；董事会"}, {"n": 901, "w": "intervention", "m": "n. 干扰，干涉，介入"}, {"n": 902, "w": "touch", "m": "v.接触，触动"}, {"n": 903, "w": "recognize", "m": "v.认出"}, {"n": 904, "w": "interactive", "m": "adj. 互动的，合作的"}, {"n": 905, "w": "direct", "m": "adj.直接的；直率的"}, {"n": 906, "w": "innovate", "m": "v. 改革，革新；创新"}, {"n": 907, "w": "leadership", "m": "n. 领导才能，领导地位，领导权"}, {"n": 908, "w": "fragile", "m": "adj. 易碎的；脆弱的"}, {"n": 909, "w": "leisure", "m": "n. 休闲，空暇"}, {"n": 910, "w": "launch", "m": "v. 发起，发动；发射；发行"}, {"n": 911, "w": "proceed", "m": "v. 继续进行；接着做"}, {"n": 912, "w": "unreliable", "m": "adj.不可靠的"}, {"n": 913, "w": "capable", "m": "adj.  能干的；能力强的"}, {"n": 914, "w": "peak", "m": "n. 山顶，山峰；最高峰"}, {"n": 915, "w": "perceive", "m": "v. 感知到(notice)；认为"}, {"n": 916, "w": "compulsory", "m": "adj.必须做的"}, {"n": 917, "w": "proof", "m": "n. 证明，证据 adj. 耐 … 的"}, {"n": 918, "w": "unresponsive", "m": "adj.毫无反应的；反应迟钝的"}, {"n": 919, "w": "thick", "m": "adj.厚的；茂密的"}, {"n": 920, "w": "abstract", "m": "adj ．抽象的 n.抽象；摘要"}, {"n": 921, "w": "realistic", "m": "adj.切合实际的；逼真的；合理的"}, {"n": 922, "w": "financial", "m": "adj.财政的；金融的"}, {"n": 923, "w": "committed", "m": "adj.尽⼼尽责的；忠诚的"}, {"n": 924, "w": "rating", "m": "n. 等级，级别；收视率，收听率；排行榜"}, {"n": 925, "w": "individual", "m": "adj.单独的；个⼈的；独特的"}, {"n": 926, "w": "release", "m": "v. 发行，上映；公开发表，发布"}, {"n": 927, "w": "shorten", "m": "v. 缩短"}, {"n": 928, "w": "dull", "m": "adj.枯燥的，无趣的"}, {"n": 929, "w": "stuff", "m": "n. 材料，东西 v. 填，塞（=fill）"}, {"n": 930, "w": "ignore", "m": "v.忽视；无视"}, {"n": 931, "w": "transparent", "m": "adj.透明的，易懂的"}, {"n": 932, "w": "obvious", "m": "adj. 明显的，一目了然的"}, {"n": 933, "w": "rural", "m": "adj. 乡下的，农村的"}, {"n": 934, "w": "religious", "m": "adj.宗教的，虔诚的"}, {"n": 935, "w": "revise", "m": "v. 修改，修正；改正；复习"}, {"n": 936, "w": "pale", "m": "adj.苍白的"}, {"n": 937, "w": "steady", "m": "adj.稳定的"}, {"n": 938, "w": "choke", "m": "v.使窒息；堵塞；掐住. 的脖"}, {"n": 939, "w": "ridiculous", "m": "adj.荒谬的"}, {"n": 940, "w": "vary", "m": "v. 呈现不同，变化"}, {"n": 941, "w": "contrast", "m": "v. /n. 对比，对照"}, {"n": 942, "w": "accountant", "m": "n. 会计"}, {"n": 943, "w": "low", "m": "adj.不足的，少的"}, {"n": 944, "w": "alert", "m": "adj. 警觉的，留神的 n.警报"}, {"n": 945, "w": "sweet", "m": "adj.甜的，温柔的"}, {"n": 946, "w": "adequate", "m": "adj. 足够的；胜任的"}, {"n": 947, "w": "curious", "m": "adj.好奇的"}, {"n": 948, "w": "adolescence", "m": "n. 青春期"}, {"n": 949, "w": "acute", "m": "adj. 急性的，敏锐的；强烈的"}, {"n": 950, "w": "recreational", "m": "adj.娱乐的，消遣的"}, {"n": 951, "w": "accelerate", "m": "v. 加快，使加速"}, {"n": 952, "w": "arouse", "m": "v. 唤起，唤醒"}, {"n": 953, "w": "alter", "m": "v. 改变，更改"}, {"n": 954, "w": "assure", "m": "v. 向 …保证"}, {"n": 955, "w": "certain", "m": "adj. 已确定的，必然的"}, {"n": 956, "w": "confused", "m": "adj.糊涂的"}, {"n": 957, "w": "critical", "m": "adj.批评的，爱挑剔的"}, {"n": 958, "w": "rare", "m": "adj.罕见的，优秀的，特殊的"}, {"n": 959, "w": "agreeable", "m": "adj.令⼈愉快的，有礼貌的，"}, {"n": 960, "w": "patient", "m": "adj.有耐性的，能容忍的"}, {"n": 961, "w": "relieved", "m": "adj.放心的，宽慰的"}, {"n": 962, "w": "convincing", "m": "adj.令⼈相信的，有说服⼒的"}, {"n": 963, "w": "pleasant", "m": "adj.可爱的，令⼈愉快的"}, {"n": 964, "w": "auto", "m": "n. 汽车（automobile）"}, {"n": 965, "w": "authentic", "m": "adj. 真实的，逼真的，正宗的"}, {"n": 966, "w": "unique", "m": "adj.唯—的，仅有的，独特的"}, {"n": 967, "w": "bachelor", "m": "n. 学士学位；单身汉"}, {"n": 968, "w": "normal", "m": "adj.正常的，标准的"}, {"n": 969, "w": "common", "m": "adj.普通的"}, {"n": 970, "w": "bare", "m": "adj. 裸露的；无遮盖的"}, {"n": 971, "w": "determined", "m": "adj.坚定的，决定的"}, {"n": 972, "w": "gentle", "m": "adj.温和的， ⽂雅的"}, {"n": 973, "w": "bias", "m": "n. 偏见；偏爱"}, {"n": 974, "w": "modest", "m": "adj.谦虚的，端庄的"}, {"n": 975, "w": "additional", "m": "adj.额外的，附加的"}, {"n": 976, "w": "extreme", "m": "adj.极端的，过激的"}, {"n": 977, "w": "breed", "m": "v. 繁殖；饲养，培育"}, {"n": 978, "w": "tiny", "m": "adj.极小的，微小的"}, {"n": 979, "w": "extra", "m": "adj.额外的，特别的"}, {"n": 980, "w": "perfect", "m": "adj.完美的，正确的 v.使完美"}, {"n": 981, "w": "coincidence", "m": "n. 巧合"}, {"n": 982, "w": "royal", "m": "adj.王室的，盛大的"}, {"n": 983, "w": "wealthy", "m": "adj.富有的，充分的"}, {"n": 984, "w": "coincident", "m": "adj. 巧合的"}, {"n": 985, "w": "separate", "m": "adj.单独的，分开的"}, {"n": 986, "w": "reasonable", "m": "adj.合理的，适当的"}, {"n": 987, "w": "charming", "m": "adj. 有魅力的，有吸引力的"}, {"n": 988, "w": "elegant", "m": "adj.举止优美的，漂亮的"}, {"n": 989, "w": "crawl", "m": "v. 爬行，匍匐前行"}, {"n": 990, "w": "derive", "m": "v. 得到"}, {"n": 991, "w": "respectful", "m": "adj. 有礼貌的，恭敬的"}, {"n": 992, "w": "single", "m": "adj.单一的"}, {"n": 993, "w": "deprive", "m": "v. 剥夺"}, {"n": 994, "w": "just", "m": "adj.公正的，合理的；adv. 正好，恰恰；仅仅"}, {"n": 995, "w": "occupied", "m": "adj. 已占用的，在使用的；忙碌的"}, {"n": 996, "w": "stubborn", "m": "adj.顽固的，固执的"}, {"n": 997, "w": "worthwhile", "m": "adj.值得做的，有价值的"}, {"n": 998, "w": "craft", "m": "n. 工艺，手艺"}, {"n": 999, "w": "deceive", "m": "v. 欺骗，蒙蔽"}, {"n": 1000, "w": "outgoing", "m": "adj.对人友好的，开朗的"}, {"n": 1001, "w": "key", "m": "adj.关键的，主要的"}, {"n": 1002, "w": "responsible", "m": "adj.尽责的，承担责任的"}, {"n": 1003, "w": "exact", "m": "adj.准确的，严密的"}, {"n": 1004, "w": "serious", "m": "adj.严肃的，认真的"}, {"n": 1005, "w": "merry", "m": "adj.愉快的，有趣的"}, {"n": 1006, "w": "timely", "m": "adj.及时的，适时的"}, {"n": 1007, "w": "considerate", "m": "adj.体贴的，体谅的"}, {"n": 1008, "w": "deduce", "m": "v. 推断，演绎"}, {"n": 1009, "w": "deliberate", "m": "adj.故意的；小心翼翼的；深思熟虑的 v.仔细考虑"}, {"n": 1010, "w": "cruel", "m": "adj.残酷的，无情的"}, {"n": 1011, "w": "broad", "m": "adj.宽阔的，广泛的"}, {"n": 1012, "w": "moved", "m": "adj.受感动的"}, {"n": 1013, "w": "amazed", "m": "adj. 感到吃惊的，感到惊奇的"}, {"n": 1014, "w": "frightened", "m": "adj.害怕的，受惊的"}, {"n": 1015, "w": "tired", "m": "adj.疲倦的，对 …不耐烦的"}, {"n": 1016, "w": "depressed", "m": "adj.沮丧的，萧条的"}, {"n": 1017, "w": "embarrassed", "m": "adj.尴尬的，窘迫的"}, {"n": 1018, "w": "touched", "m": "adj.受感动的"}, {"n": 1019, "w": "terrified", "m": "adj.很害怕的，极度惊慌的"}, {"n": 1020, "w": "scared", "m": "adj.恐惧的，担心的"}, {"n": 1021, "w": "documentary", "m": "n. 纪录片"}, {"n": 1022, "w": "controversial", "m": "adj.有争议的"}, {"n": 1023, "w": "indifferent", "m": "adj.漠不关心的"}, {"n": 1024, "w": "supportive", "m": "adj.支持的，拥护的"}, {"n": 1025, "w": "objective", "m": "adj.客观的，目标的"}, {"n": 1026, "w": "subjective", "m": "adj.主观的，个人的"}, {"n": 1027, "w": "optimistic", "m": "adj.  乐观的"}, {"n": 1028, "w": "pessimistic", "m": "adj.悲观的，悲观主义的"}, {"n": 1029, "w": "neutral", "m": "adj. 中立的"}, {"n": 1030, "w": "shortcut", "m": "n. 捷径"}, {"n": 1031, "w": "doubtful", "m": "adj.怀疑的"}, {"n": 1032, "w": "practical", "m": "adj.实践的，可实现的"}, {"n": 1033, "w": "approving", "m": "adj.满意的"}, {"n": 1034, "w": "disapproving", "m": "adj.不满的，反对的"}, {"n": 1035, "w": "positive", "m": "adj.积极的"}, {"n": 1036, "w": "negative", "m": "adj.消极的"}, {"n": 1037, "w": "farther", "m": "adv.更远"}, {"n": 1038, "w": "steadily", "m": "adv.逐步地；平稳地"}, {"n": 1039, "w": "hesitantly", "m": "adv.犹豫地"}, {"n": 1040, "w": "considerably", "m": "adv.相当多地"}, {"n": 1041, "w": "adequately", "m": "adv.足够地；充分地"}, {"n": 1042, "w": "imaginatively", "m": "adv.富有想象力地"}, {"n": 1043, "w": "relatively", "m": "adv.相当地；相对地"}, {"n": 1044, "w": "properly", "m": "adv.适当地；充足地"}, {"n": 1045, "w": "instantly", "m": "adv.立即"}, {"n": 1046, "w": "occasionally", "m": "adv.偶尔；偶然"}, {"n": 1047, "w": "socially", "m": "adv.在社交方面；社交地"}, {"n": 1048, "w": "passively", "m": "adv.被动地；顺从地"}, {"n": 1049, "w": "previously", "m": "adv. 以前地；之前地"}, {"n": 1050, "w": "cautiously", "m": "adv.小心谨慎地"}, {"n": 1051, "w": "restore", "m": "v. 恢复；修复；归还"}, {"n": 1052, "w": "temporarily", "m": "adv.暂时地"}, {"n": 1053, "w": "regularly", "m": "adv.有规律地，经常地"}, {"n": 1054, "w": "randomly", "m": "adv.随机地"}, {"n": 1055, "w": "bitterly", "m": "adv. 痛苦地"}, {"n": 1056, "w": "sourly", "m": "adv. 闷闷不乐地"}, {"n": 1057, "w": "enthusiastically", "m": "adv.满腔热情地"}, {"n": 1058, "w": "vividly", "m": "adv.生动地"}, {"n": 1059, "w": "slightly", "m": "adv.轻微地"}, {"n": 1060, "w": "basically", "m": "adv.基本上，主要地"}, {"n": 1061, "w": "completely", "m": "adv.彻底地，完全地"}, {"n": 1062, "w": "respective", "m": "adj. 各自的，分别的，各个的"}, {"n": 1063, "w": "casually", "m": "adv.  随意地"}, {"n": 1064, "w": "regretfully", "m": "adv.遗憾地"}, {"n": 1065, "w": "entirely", "m": "adv.完全地"}, {"n": 1066, "w": "generally", "m": "adv.通常地"}, {"n": 1067, "w": "apparently", "m": "adv. 显然地；看来，似乎"}, {"n": 1068, "w": "extremely", "m": "adv.非常"}, {"n": 1069, "w": "terribly", "m": "adv.非常;糟糕地"}, {"n": 1070, "w": "rapidly", "m": "adv.迅速"}, {"n": 1071, "w": "separately", "m": "adv.分别地"}, {"n": 1072, "w": "desperately", "m": "adv.拼命地"}, {"n": 1073, "w": "puntually", "m": "adv.准时地"}, {"n": 1074, "w": "actually", "m": "adv.实际上"}, {"n": 1075, "w": "merely", "m": "adv.仅仅"}, {"n": 1076, "w": "naturally", "m": "adv. 自然地"}, {"n": 1077, "w": "resistant", "m": "adj. 有抵抗力的，抵抗的，耐 … 的"}, {"n": 1078, "w": "recite", "m": "n. 背诵"}, {"n": 1079, "w": "firmly", "m": "adv.坚定地"}, {"n": 1080, "w": "indeed", "m": "adv. 的确"}, {"n": 1081, "w": "fondly", "m": "adv.天真地"}, {"n": 1082, "w": "modestly", "m": "adv.谨慎地"}, {"n": 1083, "w": "prospect", "m": "n. 前景，希望"}, {"n": 1084, "w": "violently", "m": "adv.猛烈地"}, {"n": 1085, "w": "immediately", "m": "adv.立即"}, {"n": 1086, "w": "generously", "m": "adv.慷慨地"}, {"n": 1087, "w": "hurriedly", "m": "adv.匆忙地"}, {"n": 1088, "w": "constantly", "m": "adv.不断地"}, {"n": 1089, "w": "presently", "m": "adv. 目前，不久"}, {"n": 1090, "w": "eagerly", "m": "adv.急切地"}, {"n": 1091, "w": "deliberately", "m": "adv.故意地"}, {"n": 1092, "w": "variation", "m": "n. 变化，差异，变更"}, {"n": 1093, "w": "roughly", "m": "adv.大约，粗糙地"}, {"n": 1094, "w": "tear at", "m": "撕扯"}, {"n": 1095, "w": "take up", "m": "占据；从事；拿起"}, {"n": 1096, "w": "put up", "m": "提供；建造；举起"}, {"n": 1097, "w": "pull up", "m": "停车，停下来；阻止"}, {"n": 1098, "w": "set  out", "m": "开始，出发"}, {"n": 1099, "w": "once in a while", "m": "偶尔"}, {"n": 1100, "w": "at no time", "m": "决不，从不"}, {"n": 1101, "w": "push one’s way", "m": "挤出去，挤着前进"}, {"n": 1102, "w": "give away", "m": "放弃；泄露；分发；赠送"}, {"n": 1103, "w": "by chance", "m": "偶然地"}, {"n": 1104, "w": "by and by", "m": "不久以后"}, {"n": 1105, "w": "now and then", "m": "时不时"}, {"n": 1106, "w": "wipe away", "m": "擦去，擦拭"}, {"n": 1107, "w": "other than", "m": "除了..."}, {"n": 1108, "w": "put off", "m": "推迟；扔掉；阻止"}, {"n": 1109, "w": "ultimately", "m": "adv. 最终"}, {"n": 1110, "w": "burst through", "m": "穿过，透过"}, {"n": 1111, "w": "territory", "m": "n. 国土，领土，领域"}, {"n": 1112, "w": "reach for", "m": "伸手去拿"}, {"n": 1113, "w": "fall  open", "m": "不知不觉地张开了，变得张口结舌"}, {"n": 1114, "w": "get sb wrong", "m": "误解某⼈，曲解某人"}, {"n": 1115, "w": "surround yourself with sb", "m": "和某人在—起"}, {"n": 1116, "w": "leave...behind", "m": "放弃；留下"}, {"n": 1117, "w": "leave a deep impression on sb", "m": "给某⼈留下深刻印象"}, {"n": 1118, "w": "for the most part", "m": "大多数情况下"}, {"n": 1119, "w": "rob sb of sth", "m": "抢劫某⼈某物"}, {"n": 1120, "w": "in print", "m": "在印刷中；在出版中"}, {"n": 1121, "w": "hold back", "m": "抑制"}, {"n": 1122, "w": "squeeze out", "m": "榨出；挤出；拧出"}, {"n": 1123, "w": "go through", "m": "经历，通过，完成"}, {"n": 1124, "w": "drop in on", "m": "顺便走访，顺便进⼊"}, {"n": 1125, "w": "register for", "m": "注册，选课"}, {"n": 1126, "w": "run into", "m": "偶然遇到"}, {"n": 1127, "w": "pass away", "m": "去世（委婉说法）"}, {"n": 1128, "w": "come into effect", "m": "生效"}, {"n": 1129, "w": "have a good ear for", "m": "对 …有好的鉴赏/领悟能力"}, {"n": 1130, "w": "occur to", "m": "使想起"}, {"n": 1131, "w": "be committed to doing sth", "m": "尽⼼尽力做某事"}, {"n": 1132, "w": "from time to time", "m": "有时"}, {"n": 1133, "w": "in good time", "m": "及时地，迅速地"}, {"n": 1134, "w": "upside down", "m": "颠倒，翻转"}, {"n": 1135, "w": "take charge of", "m": "负责，掌管"}, {"n": 1136, "w": "come over", "m": "走近"}, {"n": 1137, "w": "slip away", "m": "逃走，悄悄溜走"}, {"n": 1138, "w": "back off", "m": "后退"}, {"n": 1139, "w": "fall apart", "m": "崩溃，土崩瓦解"}, {"n": 1140, "w": "work out", "m": "锻炼；计算"}, {"n": 1141, "w": "beat out", "m": "打败"}, {"n": 1142, "w": "cheer on", "m": "祝贺"}, {"n": 1143, "w": "roll one's eyes", "m": "翻白眼"}, {"n": 1144, "w": "give back", "m": "归还，送回"}, {"n": 1145, "w": "look forward to", "m": "期待 …"}, {"n": 1146, "w": "wear off", "m": "磨损，逐渐消逝"}, {"n": 1147, "w": "stand back", "m": "后退"}, {"n": 1148, "w": "hold on", "m": "等—下"}];
+const WORDS_HS = [{"n": 1, "w": "invest", "m": "投资"}, {"n": 2, "w": "chef", "m": "厨师"}, {"n": 3, "w": "throughout", "m": "遍及；贯穿"}, {"n": 4, "w": "forefront", "m": "最前沿"}, {"n": 5, "w": "critical thinking", "m": "批判性思维"}, {"n": 6, "w": "cooperation", "m": "合作"}, {"n": 7, "w": "interactive", "m": "互动的"}, {"n": 8, "w": "fundamental", "m": "基本的"}, {"n": 9, "w": "hands-on", "m": "亲自的"}, {"n": 10, "w": "ingredient", "m": "成分"}, {"n": 11, "w": "authentic", "m": "正宗的"}, {"n": 12, "w": "innovative", "m": "创新的"}, {"n": 13, "w": "cuisine", "m": "美食"}, {"n": 14, "w": "be tailored for sb.", "m": "为sb.量身定制"}, {"n": 15, "w": "theoretical", "m": "理论上的"}, {"n": 16, "w": "physicist", "m": "物理学家"}, {"n": 17, "w": "nuclear weapon", "m": "核武器"}, {"n": 18, "w": "advocate against", "m": "倡导反对"}, {"n": 19, "w": "academic", "m": "学术的"}, {"n": 20, "w": "participate in", "m": "参与"}, {"n": 21, "w": "attempt", "m": "试图"}, {"n": 22, "w": "bomb", "m": "炸弹"}, {"n": 23, "w": "declare", "m": "声明"}, {"n": 24, "w": "attack", "m": "攻击"}, {"n": 25, "w": "documentary", "m": "记录片"}, {"n": 26, "w": "complicated", "m": "复杂的"}, {"n": 27, "w": "category", "m": "类别"}, {"n": 28, "w": "think highly of", "m": "高度评价"}, {"n": 29, "w": "take the place of", "m": "取代"}, {"n": 30, "w": "numerous", "m": "众多的"}, {"n": 31, "w": "firmly", "m": "坚定地"}, {"n": 32, "w": "biography", "m": "传记"}, {"n": 33, "w": "humble", "m": "谦虚的"}, {"n": 34, "w": "catch a glimpse", "m": "瞥见"}, {"n": 35, "w": "celebrity", "m": "名人"}, {"n": 36, "w": "definition", "m": "定义"}, {"n": 37, "w": "companion", "m": "同伴"}, {"n": 38, "w": "account for", "m": "解释"}, {"n": 39, "w": "abundant", "m": "丰富的"}, {"n": 40, "w": "tunnel", "m": "隧道"}, {"n": 41, "w": "factor", "m": "因素"}, {"n": 42, "w": "in unfavorable circumstances", "m": "在不利的情况下"}, {"n": 43, "w": "lose sight of", "m": "看不见"}, {"n": 44, "w": "be unwilling to do", "m": "不愿意做某事"}, {"n": 45, "w": "be responsible for", "m": "负责"}, {"n": 46, "w": "leave out", "m": "不包括；排除"}, {"n": 47, "w": "select", "m": "选择"}, {"n": 48, "w": "tale", "m": "故事"}, {"n": 49, "w": "breathe in", "m": "吸气"}, {"n": 50, "w": "constantly", "m": "不断地"}, {"n": 51, "w": "keep track of", "m": "跟踪"}, {"n": 52, "w": "overcome boredom", "m": "克服无聊"}, {"n": 53, "w": "set a boundary on", "m": "设定一个边界"}, {"n": 54, "w": "decade", "m": "十年"}, {"n": 55, "w": "portrait", "m": "肖像"}, {"n": 56, "w": "proceed", "m": "进行"}, {"n": 57, "w": "fund", "m": "基金"}, {"n": 58, "w": "album", "m": "专辑"}, {"n": 59, "w": "yell", "m": "大叫"}, {"n": 60, "w": "frequently", "m": "频繁地"}, {"n": 61, "w": "disturb", "m": "干扰"}, {"n": 62, "w": "bring about", "m": "造成"}, {"n": 63, "w": "settle down", "m": "安顿下来"}, {"n": 64, "w": "be composed of", "m": "由。。。组成"}, {"n": 65, "w": "be immersed in", "m": "沉浸在"}, {"n": 66, "w": "unemployed", "m": "失业"}, {"n": 67, "w": "interpret", "m": "解释"}, {"n": 68, "w": "annual", "m": "年度的"}, {"n": 69, "w": "astronomy", "m": "天文学"}, {"n": 70, "w": "observatory", "m": "天文台"}, {"n": 71, "w": "participant", "m": "参与者"}, {"n": 72, "w": "perceive", "m": "认为；注意到"}, {"n": 73, "w": "relatively", "m": "相对地"}, {"n": 74, "w": "platform", "m": "平台，站台"}, {"n": 75, "w": "workshop", "m": "研讨会"}, {"n": 76, "w": "solar", "m": "太阳的"}, {"n": 77, "w": "overlook", "m": "忽视；俯瞰"}, {"n": 78, "w": "habitat", "m": "栖息地"}, {"n": 79, "w": "resident", "m": "居民"}, {"n": 80, "w": "launch", "m": "发射，发起，发布"}, {"n": 81, "w": "enhance", "m": "加强"}, {"n": 82, "w": "integrate", "m": "融合"}, {"n": 83, "w": "embrace", "m": "拥抱"}, {"n": 84, "w": "pursuit", "m": "追求"}, {"n": 85, "w": "transform...into...", "m": "转变。。。为。。。"}, {"n": 86, "w": "fantasy", "m": "幻想"}, {"n": 87, "w": "side effect", "m": "副作用"}, {"n": 88, "w": "constantly", "m": "不断地"}, {"n": 89, "w": "show up", "m": "出现"}, {"n": 90, "w": "regularly", "m": "定期地"}, {"n": 91, "w": "all sorts of", "m": "各种各样的"}, {"n": 92, "w": "punishment", "m": "惩罚"}, {"n": 93, "w": "consequence", "m": "后果"}, {"n": 94, "w": "exist", "m": "存在"}, {"n": 95, "w": "psychologist", "m": "心理学家"}, {"n": 96, "w": "frequently", "m": "频繁地"}, {"n": 97, "w": "accurately", "m": "准确地"}, {"n": 98, "w": "underestimate", "m": "低估"}, {"n": 99, "w": "significant", "m": "重要的，显著的"}, {"n": 100, "w": "multitask", "m": "多任务"}, {"n": 101, "w": "operator", "m": "操作员"}, {"n": 102, "w": "awareness", "m": "意识"}, {"n": 103, "w": "punctual", "m": "准时的"}, {"n": 104, "w": "individual", "m": "个人的"}, {"n": 105, "w": "not necessarily", "m": "未必"}, {"n": 106, "w": "strategy", "m": "策略"}, {"n": 107, "w": "struggle for", "m": "为。。奋斗"}, {"n": 108, "w": "argument", "m": "争论"}, {"n": 109, "w": "puzzle", "m": "谜题"}, {"n": 110, "w": "tackle", "m": "处理"}, {"n": 111, "w": "suffer from", "m": "遭受"}, {"n": 112, "w": "expectation", "m": "期望"}, {"n": 113, "w": "timetable", "m": "时间表"}, {"n": 114, "w": "conflict", "m": "冲突"}, {"n": 115, "w": "guarantee", "m": "确保"}, {"n": 116, "w": "be frustrated with", "m": "沮丧于"}, {"n": 117, "w": "decisive", "m": "决定性的"}, {"n": 118, "w": "deliver", "m": "递送；发表；接生"}, {"n": 119, "w": "shallow", "m": "浅的"}, {"n": 120, "w": "formal", "m": "正式的"}, {"n": 121, "w": "fall into the trap of", "m": "落入陷阱"}, {"n": 122, "w": "be forced to do", "m": "被迫做某事"}, {"n": 123, "w": "engage in", "m": "参与"}, {"n": 124, "w": "unfold", "m": "展开"}, {"n": 125, "w": "perspective", "m": "视角"}, {"n": 126, "w": "victim", "m": "受害者"}, {"n": 127, "w": "authority", "m": "权威当局"}, {"n": 128, "w": "reveal", "m": "揭露"}, {"n": 129, "w": "well-educated", "m": "受过教育的"}, {"n": 130, "w": "caution", "m": "谨慎"}, {"n": 131, "w": "increasingly complicated", "m": "越来越复杂的"}, {"n": 132, "w": "social media", "m": "社交媒体"}, {"n": 133, "w": "be tricked by", "m": "被欺骗"}, {"n": 134, "w": "current", "m": "目前的；流"}, {"n": 135, "w": "gender", "m": "性别"}, {"n": 136, "w": "solid guidance", "m": "坚实的指导"}, {"n": 137, "w": "flexible", "m": "灵活的"}, {"n": 138, "w": "flexibility", "m": "灵活"}, {"n": 139, "w": "fulfillment", "m": "履行"}, {"n": 140, "w": "financial", "m": "财务的"}, {"n": 141, "w": "hardship", "m": "困难"}, {"n": 142, "w": "essential supply", "m": "必不可少的供应"}, {"n": 143, "w": "vast", "m": "广阔的"}, {"n": 144, "w": "majority", "m": "大多数的"}, {"n": 145, "w": "insurance", "m": "保险"}, {"n": 146, "w": "cooperate", "m": "合作"}, {"n": 147, "w": "like-minded", "m": "志同道合的"}, {"n": 148, "w": "summit", "m": "山峰"}, {"n": 149, "w": "reliance", "m": "依赖"}, {"n": 150, "w": "a sense of achievement", "m": "成就感"}, {"n": 151, "w": "indicate", "m": "指示"}, {"n": 152, "w": "highlight", "m": "高光时刻"}, {"n": 153, "w": "emphasize", "m": "强调"}, {"n": 154, "w": "ambiguous", "m": "模棱两可的"}, {"n": 155, "w": "a promising future", "m": "有前途的未来"}, {"n": 156, "w": "compliment", "m": "赞美"}, {"n": 157, "w": "lower stress", "m": "减少压力"}, {"n": 158, "w": "annoying", "m": "生气的"}, {"n": 159, "w": "fitness", "m": "健康"}, {"n": 160, "w": "reduce blood pressure", "m": "降低血压"}, {"n": 161, "w": "vivid", "m": "生动的"}, {"n": 162, "w": "narrative", "m": "记叙文"}, {"n": 163, "w": "landscape", "m": "风景"}, {"n": 164, "w": "residence", "m": "住所"}, {"n": 165, "w": "time-related", "m": "与时间有关的"}, {"n": 166, "w": "unrepeatable", "m": "不可重复的"}, {"n": 167, "w": "modernized destination", "m": "现代化的目的地"}, {"n": 168, "w": "virtue", "m": "美德"}, {"n": 169, "w": "preserve", "m": "保护，维护"}, {"n": 170, "w": "otherwise", "m": "否则"}, {"n": 171, "w": "reassure privacy", "m": "保证隐私"}, {"n": 172, "w": "team up with", "m": "与。。。合作"}, {"n": 173, "w": "device", "m": "设备"}, {"n": 174, "w": "a press of a button", "m": "按下一个按钮"}, {"n": 175, "w": "shade", "m": "阴影"}, {"n": 176, "w": "feedback", "m": "反馈"}, {"n": 177, "w": "assistant", "m": "助理"}, {"n": 178, "w": "identify", "m": "识别"}, {"n": 179, "w": "visualize", "m": "视觉化"}, {"n": 180, "w": "multiple", "m": "多个的"}, {"n": 181, "w": "show up", "m": "出现"}, {"n": 182, "w": "indeed", "m": "的确"}, {"n": 183, "w": "influential", "m": "有影响力的"}, {"n": 184, "w": "sort", "m": "分类"}, {"n": 185, "w": "application", "m": "应用；申请"}, {"n": 186, "w": "vehicle", "m": "车辆"}, {"n": 187, "w": "route", "m": "路线"}, {"n": 188, "w": "be surrounded by", "m": "被包围"}, {"n": 189, "w": "when it comes to", "m": "当谈到"}, {"n": 190, "w": "regularly", "m": "定期地"}, {"n": 191, "w": "particularly", "m": "尤其地"}, {"n": 192, "w": "sensory", "m": "感官的"}, {"n": 193, "w": "implant", "m": "植入，移植"}, {"n": 194, "w": "virus", "m": "病毒"}, {"n": 195, "w": "be sensitive to", "m": "对。。。敏感"}, {"n": 196, "w": "correspond with", "m": "符合，一致"}, {"n": 197, "w": "interpret", "m": "解释"}, {"n": 198, "w": "generate", "m": "产生"}, {"n": 199, "w": "relevant", "m": "相关的"}, {"n": 200, "w": "activate", "m": "激活"}, {"n": 201, "w": "giant", "m": "巨人；巨大的"}, {"n": 202, "w": "must-see list", "m": "必看清单"}, {"n": 203, "w": "numerous", "m": "许多的"}, {"n": 204, "w": "distinguish", "m": "区分"}, {"n": 205, "w": "adventurer", "m": "冒险家"}, {"n": 206, "w": "celebrity", "m": "名人"}, {"n": 207, "w": "surgeon", "m": "外科医生"}, {"n": 208, "w": "refer to...as..", "m": "称。。。为。。。"}, {"n": 209, "w": "switch to", "m": "转换到"}, {"n": 210, "w": "involve", "m": "涉及"}, {"n": 211, "w": "assume", "m": "假定"}, {"n": 212, "w": "removal", "m": "移除"}, {"n": 213, "w": "serve as", "m": "充当"}, {"n": 214, "w": "additional decoration", "m": "额外的装饰"}, {"n": 215, "w": "tighten", "m": "收紧"}, {"n": 216, "w": "secure", "m": "安全的；获得"}, {"n": 217, "w": "significant", "m": "重要的；显著的"}, {"n": 218, "w": "factor", "m": "因素"}, {"n": 219, "w": "essential", "m": "必不可少的"}, {"n": 220, "w": "annoyance", "m": "生气"}, {"n": 221, "w": "not necessarily", "m": "未必"}, {"n": 222, "w": "browser", "m": "浏览器"}, {"n": 223, "w": "preference", "m": "偏爱"}, {"n": 224, "w": "track", "m": "轨道"}, {"n": 225, "w": "permission", "m": "许可"}, {"n": 226, "w": "decline", "m": "下降"}, {"n": 227, "w": "mode", "m": "模式"}, {"n": 228, "w": "enhance", "m": "加强"}, {"n": 229, "w": "display", "m": "展示"}, {"n": 230, "w": "inefficiency", "m": "效率低"}, {"n": 231, "w": "be cautious about", "m": "对。。。谨慎"}, {"n": 232, "w": "fatigue", "m": "疲劳"}, {"n": 233, "w": "virtual", "m": "虚拟的"}, {"n": 234, "w": "mental overload", "m": "精神超负荷"}, {"n": 235, "w": "collaborate", "m": "合作"}, {"n": 236, "w": "questionnaire", "m": "问卷调查"}, {"n": 237, "w": "identify", "m": "识别"}, {"n": 238, "w": "attitude", "m": "态度"}, {"n": 239, "w": "engagement", "m": "从事"}, {"n": 240, "w": "format", "m": "格式"}, {"n": 241, "w": "dramatic", "m": "戏剧性的"}, {"n": 242, "w": "destination", "m": "目的地"}, {"n": 243, "w": "jungle", "m": "丛林"}, {"n": 244, "w": "affordable", "m": "负担得起"}, {"n": 245, "w": "edge", "m": "边缘"}, {"n": 246, "w": "countless option", "m": "无数的选择"}, {"n": 247, "w": "appealing", "m": "吸引人的"}, {"n": 248, "w": "incredibly", "m": "难以置信地"}, {"n": 249, "w": "absorb", "m": "吸收"}, {"n": 250, "w": "constantly", "m": "不断地"}, {"n": 251, "w": "reasonable", "m": "合理的"}, {"n": 252, "w": "accommodation", "m": "住宿"}, {"n": 253, "w": "decade", "m": "十年"}, {"n": 254, "w": "athlete", "m": "运动员"}, {"n": 255, "w": "barefoot", "m": "赤脚"}, {"n": 256, "w": "be situated in", "m": "位于"}, {"n": 257, "w": "purely", "m": "纯净地"}, {"n": 258, "w": "in terms of", "m": "就。。。而言"}, {"n": 259, "w": "reveal", "m": "揭露"}, {"n": 260, "w": "generous", "m": "慷慨的"}, {"n": 261, "w": "pioneer", "m": "先驱"}, {"n": 262, "w": "retire from", "m": "从。。退休"}, {"n": 263, "w": "charitable", "m": "慈善的"}, {"n": 264, "w": "profit from", "m": "利润来自于"}, {"n": 265, "w": "quote", "m": "引语"}, {"n": 266, "w": "injured", "m": "受伤"}, {"n": 267, "w": "alternative", "m": "替代"}, {"n": 268, "w": "status", "m": "地位"}, {"n": 269, "w": "unbearable", "m": "难以忍受的"}, {"n": 270, "w": "beneficial", "m": "有益的"}, {"n": 271, "w": "engage in", "m": "参与"}, {"n": 272, "w": "roughly", "m": "大致地"}, {"n": 273, "w": "generate", "m": "产生"}, {"n": 274, "w": "consume", "m": "消费"}, {"n": 275, "w": "spectator", "m": "观众"}, {"n": 276, "w": "take... for granted", "m": "认为。。是理所当然"}, {"n": 277, "w": "tournament", "m": "锦标赛"}, {"n": 278, "w": "recognition", "m": "认可"}, {"n": 279, "w": "glaciers", "m": "冰川"}, {"n": 280, "w": "summit", "m": "山峰"}, {"n": 281, "w": "envy", "m": "嫉妒"}, {"n": 282, "w": "rare", "m": "罕见的"}, {"n": 283, "w": "motivate", "m": "激励"}, {"n": 284, "w": "tolerate", "m": "容忍"}, {"n": 285, "w": "evaluate", "m": "评估"}, {"n": 286, "w": "optional", "m": "可选的"}, {"n": 287, "w": "distribution", "m": "分布"}, {"n": 288, "w": "involve", "m": "涉及"}, {"n": 289, "w": "sort", "m": "分类"}, {"n": 290, "w": "seek", "m": "寻找"}, {"n": 291, "w": "session", "m": "会议"}, {"n": 292, "w": "knowledgeable", "m": "知识渊博的"}, {"n": 293, "w": "vast", "m": "广阔的"}, {"n": 294, "w": "transform...into...", "m": "转化。。。为。。。"}, {"n": 295, "w": "vehicle", "m": "车辆"}, {"n": 296, "w": "literally", "m": "真正地"}, {"n": 297, "w": "strengthen", "m": "加强"}, {"n": 298, "w": "facilitate", "m": "促进"}, {"n": 299, "w": "interaction", "m": "互动"}, {"n": 300, "w": "incredibly", "m": "难以置信的"}, {"n": 301, "w": "composition", "m": "组成"}, {"n": 302, "w": "barrier", "m": "障碍"}, {"n": 303, "w": "luxury", "m": "奢侈"}, {"n": 304, "w": "stimulate", "m": "刺激"}, {"n": 305, "w": "territory", "m": "领土"}, {"n": 306, "w": "majority", "m": "大多数"}, {"n": 307, "w": "assessment", "m": "评估"}, {"n": 308, "w": "maintain", "m": "维持"}, {"n": 309, "w": "emission", "m": "排放"}, {"n": 310, "w": "generate", "m": "产生"}, {"n": 311, "w": "region", "m": "区域"}, {"n": 312, "w": "tend to do", "m": "倾向于做"}, {"n": 313, "w": "trend", "m": "趋势"}, {"n": 314, "w": "depressing", "m": "令人沮丧的"}, {"n": 315, "w": "target", "m": "目标"}, {"n": 316, "w": "intend to do", "m": "打算做"}, {"n": 317, "w": "block", "m": "街区；块；阻碍"}, {"n": 318, "w": "consequence", "m": "后果"}, {"n": 319, "w": "worsen", "m": "恶化"}, {"n": 320, "w": "sharply", "m": "锋利地"}, {"n": 321, "w": "thrilled", "m": "激动的"}, {"n": 322, "w": "travel brochure", "m": "旅游手册"}, {"n": 323, "w": "purchase", "m": "购买"}, {"n": 324, "w": "fund", "m": "基金"}, {"n": 325, "w": "poster", "m": "海报"}, {"n": 326, "w": "rare", "m": "罕见的"}, {"n": 327, "w": "membership", "m": "会员资格"}, {"n": 328, "w": "function", "m": "功能"}, {"n": 329, "w": "ensure", "m": "确保"}, {"n": 330, "w": "predator", "m": "捕食者"}, {"n": 331, "w": "instinctively", "m": "本能地"}, {"n": 332, "w": "logic", "m": "逻辑"}, {"n": 333, "w": "relatively", "m": "相对地"}, {"n": 334, "w": "expose", "m": "暴露"}, {"n": 335, "w": "flexibility", "m": "灵活性"}, {"n": 336, "w": "flexible", "m": "灵活的"}, {"n": 337, "w": "adaptability", "m": "适应性"}, {"n": 338, "w": "adaptable", "m": "适应的"}, {"n": 339, "w": "call for", "m": "呼吁"}, {"n": 340, "w": "come to the conclusion that...", "m": "得出结论"}, {"n": 341, "w": "opponent", "m": "对手"}, {"n": 342, "w": "claim", "m": "索赔；声称"}, {"n": 343, "w": "state", "m": "状态；声明"}, {"n": 344, "w": "objection", "m": "反对"}, {"n": 345, "w": "assess", "m": "评估"}, {"n": 346, "w": "critical", "m": "关键的"}, {"n": 347, "w": "tolerant", "m": "宽容的"}, {"n": 348, "w": "ignore", "m": "忽略"}, {"n": 349, "w": "defend", "m": "防御"}, {"n": 350, "w": "solid", "m": "固体"}, {"n": 351, "w": "relate to", "m": "与。。。有关；感同身受"}, {"n": 352, "w": "cooperation", "m": "合作"}, {"n": 353, "w": "think of...as...", "m": "认为。。。为。。。"}, {"n": 354, "w": "demonstrate", "m": "展示"}, {"n": 355, "w": "seemingly", "m": "似乎地"}, {"n": 356, "w": "fondness", "m": "喜爱"}, {"n": 357, "w": "regardless of", "m": "不管"}, {"n": 358, "w": "encounter", "m": "遭遇"}, {"n": 359, "w": "frequent reminder", "m": "频繁的提醒"}, {"n": 360, "w": "sympathy", "m": "同情"}, {"n": 361, "w": "founder", "m": "创始人"}, {"n": 362, "w": "affordable", "m": "负担得起"}, {"n": 363, "w": "ensure", "m": "确保"}, {"n": 364, "w": "frequency", "m": "频率"}, {"n": 365, "w": "cure", "m": "治愈"}, {"n": 366, "w": "profitable", "m": "有利润的"}, {"n": 367, "w": "innovative", "m": "创新的"}, {"n": 368, "w": "impact", "m": "影响"}, {"n": 369, "w": "assume", "m": "假设"}, {"n": 370, "w": "resist doing sth.", "m": "抵制做某事"}, {"n": 371, "w": "pessimism", "m": "悲观主义"}, {"n": 372, "w": "evidence", "m": "证据"}, {"n": 373, "w": "negative", "m": "消极的"}, {"n": 374, "w": "bacterium", "m": "细菌"}, {"n": 375, "w": "observe", "m": "观察"}, {"n": 376, "w": "trend", "m": "趋势"}, {"n": 377, "w": "emerge", "m": "浮现"}, {"n": 378, "w": "take a considerable amount of time", "m": "需要很长的时间"}, {"n": 379, "w": "reveal", "m": "揭露"}, {"n": 380, "w": "highlight", "m": "高光时刻"}, {"n": 381, "w": "date back to", "m": "追溯到"}, {"n": 382, "w": "pre-computer eras", "m": "计算机之前的时代"}, {"n": 383, "w": "characterize", "m": "特征"}, {"n": 384, "w": "casual", "m": "随意的"}, {"n": 385, "w": "interaction", "m": "互动"}, {"n": 386, "w": "advocate", "m": "倡议"}, {"n": 387, "w": "enhance", "m": "加强"}, {"n": 388, "w": "company", "m": "公司；陪伴"}, {"n": 389, "w": "sensitive", "m": "敏感的"}, {"n": 390, "w": "dismissive", "m": "轻蔑的"}, {"n": 391, "w": "interpersonal bond", "m": "人际关系"}, {"n": 392, "w": "formal", "m": "正式的"}, {"n": 393, "w": "chemical", "m": "化学的"}, {"n": 394, "w": "demonstrate", "m": "展示"}, {"n": 395, "w": "plastic pollutant", "m": "塑料的污染物"}, {"n": 396, "w": "capable of", "m": "能够的"}, {"n": 397, "w": "increasingly", "m": "越来越地"}, {"n": 398, "w": "identifiable", "m": "可识别的"}, {"n": 399, "w": "restriction", "m": "限制"}, {"n": 400, "w": "detect", "m": "侦察"}, {"n": 401, "w": "fairy-tale", "m": "童话故事"}, {"n": 402, "w": "expose...to...", "m": "暴露于"}, {"n": 403, "w": "well-rounded", "m": "全面的"}, {"n": 404, "w": "raw", "m": "未加工的"}, {"n": 405, "w": "interact", "m": "互动"}, {"n": 406, "w": "deliver", "m": "递送；接生；发表"}, {"n": 407, "w": "throughout", "m": "遍及；纵贯"}, {"n": 408, "w": "expand", "m": "扩大"}, {"n": 409, "w": "temporary", "m": "暂时的"}, {"n": 410, "w": "individual", "m": "个人的"}, {"n": 411, "w": "dare to dream big", "m": "敢于做大梦"}, {"n": 412, "w": "drilling", "m": "钻孔"}, {"n": 413, "w": "extend", "m": "延伸"}, {"n": 414, "w": "prohibit...from...", "m": "禁止"}, {"n": 415, "w": "apparent", "m": "明显的"}, {"n": 416, "w": "complain about", "m": "抱怨"}, {"n": 417, "w": "be grateful for", "m": "感激"}, {"n": 418, "w": "regularly", "m": "定期地"}, {"n": 419, "w": "initially", "m": "最初地"}, {"n": 420, "w": "dispassionately", "m": "冷静地"}, {"n": 421, "w": "unwillingly", "m": "不情愿地"}, {"n": 422, "w": "indistinguishable", "m": "无法区分的"}, {"n": 423, "w": "cultivate", "m": "培养"}, {"n": 424, "w": "biological", "m": "生物的"}, {"n": 425, "w": "identical", "m": "相同的"}, {"n": 426, "w": "pursue", "m": "追求"}, {"n": 427, "w": "ambitious", "m": "雄心勃勃的"}, {"n": 428, "w": "ever-increasing demand", "m": "日益增长的需求"}, {"n": 429, "w": "founder", "m": "创始人"}, {"n": 430, "w": "quantity", "m": "数量"}, {"n": 431, "w": "sustainability", "m": "可持续性"}, {"n": 432, "w": "in terms of", "m": "就。。。而言"}, {"n": 433, "w": "indicate", "m": "表明"}, {"n": 434, "w": "assumption", "m": "假设"}, {"n": 435, "w": "dismissive", "m": "轻蔑的"}, {"n": 436, "w": "reserved", "m": "保留的"}, {"n": 437, "w": "acknowledge", "m": "承认"}, {"n": 438, "w": "collectively", "m": "集体地"}, {"n": 439, "w": "transform", "m": "转变"}, {"n": 440, "w": "convincingly", "m": "令人信服地"}, {"n": 441, "w": "engage in", "m": "参与"}, {"n": 442, "w": "avoid conflict", "m": "避免冲突"}, {"n": 443, "w": "frustrated", "m": "沮丧的"}, {"n": 444, "w": "advocate", "m": "倡议"}, {"n": 445, "w": "shallow", "m": "浅的"}, {"n": 446, "w": "exist", "m": "存在"}, {"n": 447, "w": "remarkable", "m": "显著的"}, {"n": 448, "w": "ecosystem", "m": "生态系统"}, {"n": 449, "w": "permanent", "m": "永久的"}, {"n": 450, "w": "resident", "m": "居民"}, {"n": 451, "w": "agricultural crops", "m": "农作物"}, {"n": 452, "w": "address   v.", "m": "解决"}, {"n": 453, "w": "structure", "m": "结构"}, {"n": 454, "w": "disturb", "m": "打扰"}, {"n": 455, "w": "regularly", "m": "定期地"}, {"n": 456, "w": "consume", "m": "消费"}, {"n": 457, "w": "quantities of", "m": "很多"}, {"n": 458, "w": "lack of", "m": "缺乏"}, {"n": 459, "w": "habitat", "m": "栖息地"}, {"n": 460, "w": "threaten", "m": "威胁"}, {"n": 461, "w": "survival", "m": "生存"}, {"n": 462, "w": "species", "m": "物种"}, {"n": 463, "w": "recognition", "m": "认可"}, {"n": 464, "w": "establish", "m": "建立"}, {"n": 465, "w": "biodiversity", "m": "生物多样性"}, {"n": 466, "w": "inhabit", "m": "居住"}, {"n": 467, "w": "lifeless", "m": "毫无生命的"}, {"n": 468, "w": "thickly populated", "m": "人口稠密的"}, {"n": 469, "w": "extension", "m": "延伸"}, {"n": 470, "w": "boundary", "m": "边界"}, {"n": 471, "w": "adapt to", "m": "适应"}, {"n": 472, "w": "potential", "m": "潜力；潜在的"}, {"n": 473, "w": "budget", "m": "预算"}, {"n": 474, "w": "observation", "m": "观察"}, {"n": 475, "w": "visible", "m": "可见的"}, {"n": 476, "w": "tendency", "m": "倾向"}, {"n": 477, "w": "evaluate", "m": "评估"}, {"n": 478, "w": "keep up with", "m": "并驾齐驱"}, {"n": 479, "w": "landscape", "m": "风景"}, {"n": 480, "w": "luxury", "m": "奢侈"}, {"n": 481, "w": "ironically", "m": "讽刺地"}, {"n": 482, "w": "agricultural", "m": "农业的"}, {"n": 483, "w": "reliable", "m": "可靠的"}, {"n": 484, "w": "rare", "m": "罕见的"}, {"n": 485, "w": "occasion", "m": "场合"}, {"n": 486, "w": "extinction", "m": "灭绝"}, {"n": 487, "w": "tragedy", "m": "悲剧"}, {"n": 488, "w": "sustain", "m": "维持"}, {"n": 489, "w": "permanent", "m": "永久的"}, {"n": 490, "w": "trend", "m": "趋势"}, {"n": 491, "w": "habitat", "m": "栖息地"}, {"n": 492, "w": "fossil fuel", "m": "化石燃料"}, {"n": 493, "w": "nutritional", "m": "营养的"}, {"n": 494, "w": "threat", "m": "威胁"}, {"n": 495, "w": "illustrate", "m": "解释，说明"}, {"n": 496, "w": "blame for", "m": "因。。责备"}, {"n": 497, "w": "optimistic", "m": "乐观的"}, {"n": 498, "w": "tend to do", "m": "倾向于做。。。"}, {"n": 499, "w": "misleading", "m": "误导的"}, {"n": 500, "w": "slip", "m": "滑动"}, {"n": 501, "w": "emphasize", "m": "强调"}, {"n": 502, "w": "beneficial", "m": "有益的"}, {"n": 503, "w": "extraordinary", "m": "非凡的"}, {"n": 504, "w": "assess", "m": "评估"}, {"n": 505, "w": "initial", "m": "起初的"}, {"n": 506, "w": "likely", "m": "可能的"}, {"n": 507, "w": "consequently", "m": "因此"}, {"n": 508, "w": "overestimate", "m": "高估"}, {"n": 509, "w": "undeniably", "m": "不可否认地"}, {"n": 510, "w": "visible", "m": "可见的"}, {"n": 511, "w": "contact", "m": "联系"}, {"n": 512, "w": "inaccurate", "m": "不准确的"}, {"n": 513, "w": "conclusion", "m": "结论"}, {"n": 514, "w": "sample", "m": "样本"}, {"n": 515, "w": "minimize", "m": "最小化"}, {"n": 516, "w": "representative", "m": "代表；代表的"}, {"n": 517, "w": "call for", "m": "呼吁"}, {"n": 518, "w": "technique", "m": "技艺"}, {"n": 519, "w": "make comparisons", "m": "作比较"}, {"n": 520, "w": "take...into account", "m": "考虑"}, {"n": 521, "w": "layer", "m": "层"}, {"n": 522, "w": "emerge", "m": "浮现，出现"}, {"n": 523, "w": "vision", "m": "眼里，展望"}, {"n": 524, "w": "make a proposal", "m": "提出建议"}, {"n": 525, "w": "atmospheric", "m": "大气层的"}, {"n": 526, "w": "administration", "m": "管理"}, {"n": 527, "w": "be armed with", "m": "武装"}, {"n": 528, "w": "enthusiasm", "m": "热情"}, {"n": 529, "w": "obviously", "m": "显然地"}, {"n": 530, "w": "reforestation", "m": "重新造林"}, {"n": 531, "w": "originate", "m": "起源"}, {"n": 532, "w": "mature", "m": "成熟的"}, {"n": 533, "w": "regretful", "m": "遗憾的"}, {"n": 534, "w": "function as", "m": "功能为"}, {"n": 535, "w": "witness", "m": "目睹"}, {"n": 536, "w": "theory", "m": "理论"}, {"n": 537, "w": "weigh down", "m": "压垮"}, {"n": 538, "w": "pandemic", "m": "大流行"}, {"n": 539, "w": "let alone", "m": "更不用说"}, {"n": 540, "w": "gallery", "m": "画廊"}, {"n": 541, "w": "dull", "m": "无聊的"}, {"n": 542, "w": "reality", "m": "现实"}, {"n": 543, "w": "realistic", "m": "现实的"}, {"n": 544, "w": "consume", "m": "消费"}, {"n": 545, "w": "assure", "m": "保证"}, {"n": 546, "w": "narrow", "m": "狭窄的"}, {"n": 547, "w": "dizziness", "m": "头晕"}, {"n": 548, "w": "unfamiliar", "m": "不熟悉的"}, {"n": 549, "w": "stimulate", "m": "刺激"}, {"n": 550, "w": "pure", "m": "纯净的"}, {"n": 551, "w": "luxury", "m": "奢侈品"}, {"n": 552, "w": "item", "m": "项目，物品"}, {"n": 553, "w": "preferable", "m": "更好的"}, {"n": 554, "w": "attitude", "m": "态度"}, {"n": 555, "w": "distract", "m": "分散注意力"}, {"n": 556, "w": "necessity", "m": "必要性"}, {"n": 557, "w": "exposure", "m": "暴露"}, {"n": 558, "w": "weave ...into...", "m": "编织。。为"}, {"n": 559, "w": "lack of", "m": "缺乏"}, {"n": 560, "w": "spark", "m": "火花"}, {"n": 561, "w": "random", "m": "随机的"}, {"n": 562, "w": "pay off", "m": "还清"}, {"n": 563, "w": "run out", "m": "被用完"}, {"n": 564, "w": "guilty", "m": "有罪的；内疚的"}, {"n": 565, "w": "scholarship", "m": "奖学金"}, {"n": 566, "w": "pursue", "m": "追求"}, {"n": 567, "w": "fee", "m": "费用"}, {"n": 568, "w": "tuition", "m": "教学；学费"}, {"n": 569, "w": "postgraduate", "m": "研究生"}, {"n": 570, "w": "click", "m": "点击"}, {"n": 571, "w": "potential", "m": "潜力，潜在的"}, {"n": 572, "w": "academic", "m": "学术的"}, {"n": 573, "w": "financial", "m": "财务的"}, {"n": 574, "w": "make a positive impact on", "m": "对。。产生积极影响"}, {"n": 575, "w": "undertake", "m": "承担"}, {"n": 576, "w": "candidate", "m": "候选人"}, {"n": 577, "w": "fund", "m": "基金"}, {"n": 578, "w": "apply for", "m": "申请"}, {"n": 579, "w": "be targeted at", "m": "目标为"}, {"n": 580, "w": "entertainment", "m": "娱乐"}, {"n": 581, "w": "board a plane", "m": "登上飞机"}, {"n": 582, "w": "flaw", "m": "缺陷"}, {"n": 583, "w": "harsh", "m": "苛刻的"}, {"n": 584, "w": "thorough", "m": "彻底的"}, {"n": 585, "w": "point out", "m": "指出"}, {"n": 586, "w": "intense", "m": "强烈的"}, {"n": 587, "w": "colleague", "m": "同事"}, {"n": 588, "w": "critical of", "m": "批评"}, {"n": 589, "w": "career", "m": "职业"}, {"n": 590, "w": "apparent", "m": "明显的"}, {"n": 591, "w": "department", "m": "部门"}, {"n": 592, "w": "accountable", "m": "负有责任的"}, {"n": 593, "w": "admit mistakes", "m": "承认错误"}, {"n": 594, "w": "through a negative lens", "m": "通过一个消极的透镜"}, {"n": 595, "w": "humble", "m": "谦卑的"}, {"n": 596, "w": "ambitious", "m": "雄心勃勃的"}, {"n": 597, "w": "victim", "m": "受害者"}, {"n": 598, "w": "cybercrime", "m": "网络犯罪"}, {"n": 599, "w": "a profound insight into", "m": "对。。有深的洞悉"}, {"n": 600, "w": "feature", "m": "特征"}, {"n": 601, "w": "poverty", "m": "贫穷"}, {"n": 602, "w": "rural", "m": "农村的"}, {"n": 603, "w": "tirelessly", "m": "不知疲倦地"}, {"n": 604, "w": "nonprofit", "m": "非盈利"}, {"n": 605, "w": "donate", "m": "捐赠"}, {"n": 606, "w": "professional", "m": "专业的；专业人士"}, {"n": 607, "w": "prohibit..from..", "m": "禁止"}, {"n": 608, "w": "sympathy", "m": "同情"}, {"n": 609, "w": "passion", "m": "激情"}, {"n": 610, "w": "credit", "m": "信用；赞扬"}, {"n": 611, "w": "purchase", "m": "购买"}, {"n": 612, "w": "transplant", "m": "移植"}, {"n": 613, "w": "efficient", "m": "高效率的"}, {"n": 614, "w": "rewarding", "m": "有回报的"}, {"n": 615, "w": "accessible", "m": "可使用的"}, {"n": 616, "w": "alternative", "m": "代替"}, {"n": 617, "w": "occasion", "m": "场合"}, {"n": 618, "w": "autonomous region", "m": "自治区"}, {"n": 619, "w": "heritage", "m": "遗产"}, {"n": 620, "w": "demonstrate", "m": "展示"}, {"n": 621, "w": "launch", "m": "发射；发起"}, {"n": 622, "w": "serve a vital role in", "m": "在。。发挥着至关重要的作用"}, {"n": 623, "w": "insight", "m": "洞悉"}, {"n": 624, "w": "conduct", "m": "实施"}, {"n": 625, "w": "political", "m": "政治的"}, {"n": 626, "w": "interact", "m": "互动"}, {"n": 627, "w": "audience", "m": "观众"}, {"n": 628, "w": "wisdom", "m": "智慧"}, {"n": 629, "w": "politician", "m": "政治家"}, {"n": 630, "w": "scholarship", "m": "奖学金"}, {"n": 631, "w": "cross-cultural", "m": "跨文化的"}, {"n": 632, "w": "enhance", "m": "加强"}, {"n": 633, "w": "inspiration", "m": "灵感"}, {"n": 634, "w": "domestic", "m": "国内的"}, {"n": 635, "w": "vision", "m": "视力，视觉"}, {"n": 636, "w": "a credit card", "m": "一张信用卡"}, {"n": 637, "w": "leap", "m": "跳跃"}, {"n": 638, "w": "set off with", "m": "带着。。出发"}, {"n": 639, "w": "inconvenience", "m": "不便"}, {"n": 640, "w": "poison", "m": "毒"}, {"n": 641, "w": "crucial", "m": "关键的"}, {"n": 642, "w": "competitive", "m": "有竞争力的"}, {"n": 643, "w": "grasp", "m": "抓住"}, {"n": 644, "w": "fundamental", "m": "根本的"}, {"n": 645, "w": "strength", "m": "力量"}, {"n": 646, "w": "previous", "m": "之前的"}, {"n": 647, "w": "put forward", "m": "提出"}, {"n": 648, "w": "guidance", "m": "指导"}, {"n": 649, "w": "acknowledge", "m": "承认"}, {"n": 650, "w": "generosity", "m": "慷慨"}, {"n": 651, "w": "encounter", "m": "遭遇"}, {"n": 652, "w": "persuade", "m": "说服"}, {"n": 653, "w": "annoyed", "m": "生气的"}, {"n": 654, "w": "genuine", "m": "真正的"}, {"n": 655, "w": "urgent", "m": "紧急的"}, {"n": 656, "w": "ambitious", "m": "雄心勃勃的"}, {"n": 657, "w": "secure", "m": "获得；安全的"}, {"n": 658, "w": "cancel", "m": "取消"}, {"n": 659, "w": "postpone", "m": "推迟"}, {"n": 660, "w": "reveal", "m": "揭露"}, {"n": 661, "w": "prove", "m": "证明"}, {"n": 662, "w": "ensure", "m": "确保"}, {"n": 663, "w": "monitor", "m": "监视"}, {"n": 664, "w": "sponsor", "m": "赞助"}, {"n": 665, "w": "initially", "m": "最初地"}, {"n": 666, "w": "remote", "m": "远程的"}, {"n": 667, "w": "chain", "m": "链条"}, {"n": 668, "w": "uninhabited", "m": "无人居住的"}, {"n": 669, "w": "amount", "m": "数量"}, {"n": 670, "w": "impact", "m": "影响"}, {"n": 671, "w": "dive", "m": "潜水"}, {"n": 672, "w": "rarely", "m": "很少地"}, {"n": 673, "w": "current", "m": "当前的；流"}, {"n": 674, "w": "reef", "m": "礁石"}, {"n": 675, "w": "shallow", "m": "浅的"}, {"n": 676, "w": "eagle", "m": "鹰"}, {"n": 677, "w": "occasional", "m": "偶然的"}, {"n": 678, "w": "channel", "m": "频道"}, {"n": 679, "w": "species", "m": "物种"}, {"n": 680, "w": "marine life", "m": "海洋生物"}, {"n": 681, "w": "be enthusiastic about", "m": "对。。热情的"}, {"n": 682, "w": "simultaneously", "m": "同时地"}, {"n": 683, "w": "ultimately", "m": "最终"}, {"n": 684, "w": "subsequently", "m": "随后"}, {"n": 685, "w": "consequently", "m": "因此"}, {"n": 686, "w": "maintain", "m": "维持"}, {"n": 687, "w": "appropriate", "m": "适当的"}, {"n": 688, "w": "stimulation", "m": "刺激"}, {"n": 689, "w": "cognitive", "m": "认知的"}, {"n": 690, "w": "alternatively", "m": "代替地"}, {"n": 691, "w": "optimistic", "m": "乐观的"}, {"n": 692, "w": "boost", "m": "促进"}, {"n": 693, "w": "constant", "m": "经常的"}, {"n": 694, "w": "figure out", "m": "弄清楚"}, {"n": 695, "w": "brand", "m": "品牌"}, {"n": 696, "w": "experiment", "m": "实验"}, {"n": 697, "w": "objective", "m": "客观的"}, {"n": 698, "w": "bias", "m": "偏见"}, {"n": 699, "w": "sneak", "m": "偷偷摸摸"}, {"n": 700, "w": "judgment", "m": "判断"}, {"n": 701, "w": "potential", "m": "潜力，潜在的"}, {"n": 702, "w": "unevenly", "m": "不均匀地"}, {"n": 703, "w": "sample", "m": "样本"}, {"n": 704, "w": "adjust", "m": "调整"}, {"n": 705, "w": "favor", "m": "支持"}, {"n": 706, "w": "indifferent", "m": "冷漠的"}, {"n": 707, "w": "hospitable", "m": "好客的"}, {"n": 708, "w": "evaluate", "m": "评估"}, {"n": 709, "w": "milestone", "m": "里程碑"}, {"n": 710, "w": "keep up with", "m": "跟上"}, {"n": 711, "w": "stab into", "m": "刺入"}, {"n": 712, "w": "brake", "m": "刹车"}, {"n": 713, "w": "extension", "m": "扩展"}, {"n": 714, "w": "device", "m": "设备"}, {"n": 715, "w": "capable", "m": "有能力的"}, {"n": 716, "w": "be dedicated to", "m": "致力于"}, {"n": 717, "w": "resource", "m": "资源"}, {"n": 718, "w": "priority", "m": "优先权"}, {"n": 719, "w": "on average", "m": "平均地"}, {"n": 720, "w": "tourism", "m": "旅游"}, {"n": 721, "w": "noticeable", "m": "引人注目的"}, {"n": 722, "w": "permanent", "m": "永久的"}, {"n": 723, "w": "delay", "m": "延迟"}, {"n": 724, "w": "motivator", "m": "动力"}, {"n": 725, "w": "agenda", "m": "议题"}, {"n": 726, "w": "initiate", "m": "倡议"}, {"n": 727, "w": "sustain", "m": "维持"}, {"n": 728, "w": "victim", "m": "受害者"}, {"n": 729, "w": "facility", "m": "设施"}, {"n": 730, "w": "restriction", "m": "限制"}, {"n": 731, "w": "substantial financial losses", "m": "重大经济损失"}, {"n": 732, "w": "prolonged", "m": "延长的"}, {"n": 733, "w": "fragment", "m": "片段"}, {"n": 734, "w": "fundamental", "m": "基本的"}, {"n": 735, "w": "concept", "m": "概念"}, {"n": 736, "w": "proceed", "m": "开展"}, {"n": 737, "w": "investigate", "m": "调查"}, {"n": 738, "w": "major in", "m": "主修"}, {"n": 739, "w": "biology", "m": "生物学"}, {"n": 740, "w": "extensive", "m": "广泛的"}, {"n": 741, "w": "core", "m": "核心"}, {"n": 742, "w": "phenomenon", "m": "现象"}, {"n": 743, "w": "highlight", "m": "高光时刻"}, {"n": 744, "w": "perceive", "m": "认为"}, {"n": 745, "w": "discipline", "m": "纪律"}, {"n": 746, "w": "composition", "m": "组成"}, {"n": 747, "w": "remove", "m": "移除"}, {"n": 748, "w": "foster", "m": "培养"}, {"n": 749, "w": "promote", "m": "促进"}, {"n": 750, "w": "effortlessly", "m": "毫无费力地"}, {"n": 751, "w": "factor", "m": "因素"}, {"n": 752, "w": "initially", "m": "最初地"}, {"n": 753, "w": "trustworthy", "m": "值得信赖的"}, {"n": 754, "w": "common sense", "m": "常识"}, {"n": 755, "w": "consequently", "m": "因此"}, {"n": 756, "w": "subsequently", "m": "随后"}, {"n": 757, "w": "simultaneously", "m": "同时地"}, {"n": 758, "w": "kick off with", "m": "以。。。开始"}, {"n": 759, "w": "eventually", "m": "最终"}, {"n": 760, "w": "ultimately", "m": "最终"}, {"n": 761, "w": "far from accurate", "m": "不准确的"}, {"n": 762, "w": "emphasis", "m": "强调"}, {"n": 763, "w": "widespread", "m": "广泛的"}, {"n": 764, "w": "ban", "m": "禁止"}, {"n": 765, "w": "nature-related products", "m": "与自然相关的产品"}, {"n": 766, "w": "globalize", "m": "全球化"}, {"n": 767, "w": "explode", "m": "爆炸"}, {"n": 768, "w": "edge", "m": "边缘"}, {"n": 769, "w": "congratulate sb. on sth.", "m": "祝贺某人某事"}, {"n": 770, "w": "aspect", "m": "方面"}, {"n": 771, "w": "multiple", "m": "多个的"}, {"n": 772, "w": "fuel", "m": "燃料"}, {"n": 773, "w": "otherwise", "m": "否则"}, {"n": 774, "w": "booster", "m": "助推器"}, {"n": 775, "w": "launch satellites", "m": "发射卫星"}, {"n": 776, "w": "ultimate", "m": "最终的"}, {"n": 777, "w": "commercial", "m": "商业的"}, {"n": 778, "w": "crash into", "m": "撞上"}, {"n": 779, "w": "blow up", "m": "爆炸"}, {"n": 780, "w": "disastrous", "m": "灾难性的"}, {"n": 781, "w": "record-breaking", "m": "破纪录的"}, {"n": 782, "w": "a giant leap", "m": "一个巨大的飞跃"}, {"n": 783, "w": "prospect", "m": "前景"}, {"n": 784, "w": "incredible", "m": "难以置信的"}, {"n": 785, "w": "career path", "m": "职业道路"}, {"n": 786, "w": "clue", "m": "线索"}, {"n": 787, "w": "premature", "m": "过早的"}, {"n": 788, "w": "league", "m": "联盟"}, {"n": 789, "w": "bond", "m": "纽带"}, {"n": 790, "w": "expand", "m": "扩大"}, {"n": 791, "w": "slightly", "m": "稍微地"}, {"n": 792, "w": "purchase", "m": "购买"}, {"n": 793, "w": "exhibit", "m": "展品"}, {"n": 794, "w": "extend", "m": "扩展"}, {"n": 795, "w": "extension", "m": "扩展"}, {"n": 796, "w": "extensive", "m": "广泛的"}, {"n": 797, "w": "exhibition", "m": "展览"}, {"n": 798, "w": "on display", "m": "展出"}, {"n": 799, "w": "illustration", "m": "说明"}, {"n": 800, "w": "anniversary", "m": "周年纪念"}, {"n": 801, "w": "empathy", "m": "同情"}, {"n": 802, "w": "refreshed", "m": "恢复精神的"}, {"n": 803, "w": "be fond of", "m": "喜欢"}, {"n": 804, "w": "be tired of", "m": "厌倦"}, {"n": 805, "w": "make comparisons", "m": "比较"}, {"n": 806, "w": "interfere with", "m": "干扰"}, {"n": 807, "w": "equipment", "m": "设备"}, {"n": 808, "w": "break down", "m": "抛锚；出故障"}, {"n": 809, "w": "mechanic", "m": "机械师"}, {"n": 810, "w": "coworker", "m": "同事"}, {"n": 811, "w": "document", "m": "文件"}, {"n": 812, "w": "fountain", "m": "泉水"}, {"n": 813, "w": "regain popularity", "m": "重拾人气"}, {"n": 814, "w": "meanwhile", "m": "与此同时"}, {"n": 815, "w": "consume", "m": "消费"}, {"n": 816, "w": "professionally", "m": "专业地"}, {"n": 817, "w": "resolve the conflict", "m": "解决冲突"}, {"n": 818, "w": "promotion", "m": "提升"}, {"n": 819, "w": "eagerness", "m": "渴望"}, {"n": 820, "w": "willingness", "m": "意愿"}, {"n": 821, "w": "contact", "m": "联系"}, {"n": 822, "w": "caloric intake", "m": "卡路里的摄入"}, {"n": 823, "w": "balanced diet", "m": "均衡的饮食"}, {"n": 824, "w": "muscle tissue", "m": "肌肉组织"}, {"n": 825, "w": "physical fitness", "m": "身体健康"}, {"n": 826, "w": "effective", "m": "有效果的"}, {"n": 827, "w": "enthusiasm for", "m": "热情"}, {"n": 828, "w": "willpower", "m": "意志力"}, {"n": 829, "w": "brochure", "m": "小册子"}, {"n": 830, "w": "commercial", "m": "商业的"}, {"n": 831, "w": "a critical comment", "m": "批评性评论"}, {"n": 832, "w": "essay", "m": "论文"}, {"n": 833, "w": "wellness", "m": "健康"}, {"n": 834, "w": "diagnose", "m": "诊断"}, {"n": 835, "w": "device", "m": "设备"}, {"n": 836, "w": "wander", "m": "徘徊"}, {"n": 837, "w": "limited range", "m": "有限的范围"}, {"n": 838, "w": "monitor", "m": "监视"}, {"n": 839, "w": "detect", "m": "侦察"}, {"n": 840, "w": "disorder", "m": "紊乱"}, {"n": 841, "w": "unlike", "m": "不像"}, {"n": 842, "w": "serve as", "m": "充当"}, {"n": 843, "w": "previous", "m": "之前的"}, {"n": 844, "w": "distribution", "m": "分布"}, {"n": 845, "w": "likely", "m": "可能的"}, {"n": 846, "w": "potentially", "m": "潜在地"}, {"n": 847, "w": "have access to", "m": "有使用权"}, {"n": 848, "w": "regarding", "m": "关于"}, {"n": 849, "w": "percentage", "m": "百分比"}, {"n": 850, "w": "come up with", "m": "想出"}, {"n": 851, "w": "consist of", "m": "由。。。组成"}, {"n": 852, "w": "entirely", "m": "完全地"}, {"n": 853, "w": "establish", "m": "建立"}, {"n": 854, "w": "reasonably", "m": "合理地"}, {"n": 855, "w": "sharpen", "m": "变锋利"}, {"n": 856, "w": "productive", "m": "多产的"}, {"n": 857, "w": "mentally", "m": "精神地"}, {"n": 858, "w": "self-belief", "m": "自我信念"}, {"n": 859, "w": "charity", "m": "慈善"}, {"n": 860, "w": "professional", "m": "专业的；专业人士"}, {"n": 861, "w": "label", "m": "标签"}, {"n": 862, "w": "annoyed", "m": "生气的"}, {"n": 863, "w": "qualification", "m": "资格"}, {"n": 864, "w": "intervention", "m": "干预"}, {"n": 865, "w": "desperately", "m": "拼命地"}, {"n": 866, "w": "appeal", "m": "上诉；呼吁；吸引"}, {"n": 867, "w": "option", "m": "选项"}, {"n": 868, "w": "persuade", "m": "说服"}, {"n": 869, "w": "confirm", "m": "确认"}, {"n": 870, "w": "define", "m": "定义"}, {"n": 871, "w": "get rid of", "m": "摆脱"}, {"n": 872, "w": "dull", "m": "无聊的"}, {"n": 873, "w": "atmosphere", "m": "气氛"}, {"n": 874, "w": "dramatically", "m": "戏剧性地"}, {"n": 875, "w": "accommodation", "m": "住宿"}, {"n": 876, "w": "accordingly", "m": "相应地"}, {"n": 877, "w": "peak", "m": "山峰"}, {"n": 878, "w": "tourism", "m": "旅游"}, {"n": 879, "w": "humid", "m": "潮湿的"}, {"n": 880, "w": "glorious", "m": "光荣的"}, {"n": 881, "w": "at all costs", "m": "不惜一切代价"}, {"n": 882, "w": "psychologically", "m": "心理地"}, {"n": 883, "w": "aimlessly", "m": "漫无目的地"}, {"n": 884, "w": "lose touch with", "m": "失去联系"}, {"n": 885, "w": "inescapable", "m": "不可避免的"}, {"n": 886, "w": "extend", "m": "延伸"}, {"n": 887, "w": "option", "m": "选择"}, {"n": 888, "w": "fruitless", "m": "无结果的"}, {"n": 889, "w": "consume", "m": "消费"}, {"n": 890, "w": "random", "m": "随机的"}, {"n": 891, "w": "resistance", "m": "抵制"}, {"n": 892, "w": "alike", "m": "相似"}, {"n": 893, "w": "social media", "m": "社交媒体"}, {"n": 894, "w": "platform", "m": "平台"}, {"n": 895, "w": "massive", "m": "巨大的"}, {"n": 896, "w": "guilt", "m": "内疚"}, {"n": 897, "w": "persist", "m": "坚持"}, {"n": 898, "w": "award-winning", "m": "获奖的"}, {"n": 899, "w": "bestselling", "m": "畅销的"}, {"n": 900, "w": "status", "m": "地位"}, {"n": 901, "w": "issue", "m": "问题"}, {"n": 902, "w": "figure out", "m": "弄清楚"}, {"n": 903, "w": "tip", "m": "小费，尖端，提示"}, {"n": 904, "w": "aspect", "m": "方面"}, {"n": 905, "w": "constant", "m": "不断的"}, {"n": 906, "w": "interrupt", "m": "打断"}, {"n": 907, "w": "queue", "m": "排队"}, {"n": 908, "w": "concept", "m": "概念"}, {"n": 909, "w": "track", "m": "轨道"}, {"n": 910, "w": "conventional", "m": "常规的"}, {"n": 911, "w": "empathize", "m": "感同身受的"}, {"n": 912, "w": "appreciate", "m": "欣赏；感谢"}, {"n": 913, "w": "elementary", "m": "基础的"}, {"n": 914, "w": "principal", "m": "校长"}, {"n": 915, "w": "principle", "m": "原则"}, {"n": 916, "w": "place an emphasis on", "m": "强调"}, {"n": 917, "w": "extra", "m": "额外的"}, {"n": 918, "w": "decline", "m": "下降"}, {"n": 919, "w": "constructive feedback", "m": "建设性的反馈"}, {"n": 920, "w": "be sensitive to", "m": "敏感"}, {"n": 921, "w": "acquaintance", "m": "熟知"}, {"n": 922, "w": "realistic", "m": "现实的"}, {"n": 923, "w": "overall", "m": "总体的"}, {"n": 924, "w": "show off wealth", "m": "炫耀财富"}, {"n": 925, "w": "improper", "m": "不合适的"}, {"n": 926, "w": "misunderstanding", "m": "误解"}, {"n": 927, "w": "make good use of", "m": "充分利用"}, {"n": 928, "w": "extraordinary", "m": "非凡的"}, {"n": 929, "w": "investment", "m": "投资"}, {"n": 930, "w": "outcome", "m": "结果"}, {"n": 931, "w": "willingness", "m": "意愿"}, {"n": 932, "w": "pursue", "m": "追求"}, {"n": 933, "w": "flame", "m": "火焰"}, {"n": 934, "w": "motivation", "m": "动机"}, {"n": 935, "w": "fade", "m": "褪色"}, {"n": 936, "w": "thrive", "m": "茁壮成长"}, {"n": 937, "w": "specific", "m": "特定的"}, {"n": 938, "w": "accomplishment", "m": "成就"}, {"n": 939, "w": "informal", "m": "非正式的"}, {"n": 940, "w": "professionally", "m": "专业地"}, {"n": 941, "w": "stretch", "m": "延伸"}, {"n": 942, "w": "expose", "m": "暴露"}, {"n": 943, "w": "strike up", "m": "开始"}, {"n": 944, "w": "cozy", "m": "舒适的"}, {"n": 945, "w": "meanwhile", "m": "与此同时"}, {"n": 946, "w": "accommodation", "m": "住宿"}, {"n": 947, "w": "pretend", "m": "假装"}, {"n": 948, "w": "otherwise", "m": "否则"}, {"n": 949, "w": "uncover", "m": "揭开"}, {"n": 950, "w": "dramatic", "m": "戏剧性的"}, {"n": 951, "w": "transform", "m": "转变"}, {"n": 952, "w": "volcanic", "m": "火山的"}, {"n": 953, "w": "glacial", "m": "冰川的"}, {"n": 954, "w": "witness the stunning scenery", "m": "见证令人震惊的风景"}, {"n": 955, "w": "heritage", "m": "遗产"}, {"n": 956, "w": "feature", "m": "特征"}, {"n": 957, "w": "premier", "m": "总理"}, {"n": 958, "w": "accompany", "m": "陪同"}, {"n": 959, "w": "spectacular", "m": "壮观的"}, {"n": 960, "w": "companion", "m": "同伴"}];
+const PER_PAGE = 40;
+function pageCount(){ return Math.max(1, Math.ceil(words().length / PER_PAGE)); }
+
+const BOOKS = {
+  ynm1148: { id:"ynm1148", title:"要你命1148", lsKey:"ynm1148", words: WORDS },
+  hs_highfreq: { id:"hs_highfreq", title:"高中夯实班高频词", lsKey:"hs_highfreq", words: WORDS_HS },
+};
+const ACTIVE_BOOK_KEY = "wordbook_active_v1";
+let bookId = localStorage.getItem(ACTIVE_BOOK_KEY) || "ynm1148";
+function book(){ return BOOKS[bookId] || BOOKS.ynm1148; }
+function words(){ return book().words; }
+function lsKey(){ return book().lsKey; }
+let state = loadState();
+let marks = state.marks;
+
+let page = Number(state.ui.page || 1);
+let filterMode = String(state.ui.filter || "all");
+let searchQ = String(state.ui.search || "");
+
+// drill scope: indices in WORDS (current page + filter + search)
+let drillOn = false;
+let drillPos = 0;
+let drillList = [];
+
+// ---- page loop TTS (current page, with current filter; in search mode: whole-book results) ----
+let pageLoopOn = false;
+let pageLoopList = [];
+let pageLoopPos = 0;
+let pageLoopRound = 0;
+
+// TTS fixed: English only, rate 1.0, prefer Moira(en-IE)
+const TTS_RATE = 1.0;
+const VOICE_NAME = "Moira";
+const VOICE_LANG = "en-IE";
+let voices = [];
+
+const $ = (id) => document.getElementById(id);
+const ui = {
+  grid: $("grid"),
+  toast: $("toast"),
+  tip: $("tip"),
+
+  filter: $("filter"),
+  search: $("search"),
+  drillBtn: $("drillBtn"),
+  bookSel: $("bookSel"),
+
+  prev: $("prev"),
+  next: $("next"),
+  page: $("page"),
+  pages: $("pages"),
+
+  knownCnt: $("knownCnt"),
+  unknownCnt: $("unknownCnt"),
+  miniKnown: $("miniKnown"),
+  miniUnknown: $("miniUnknown"),
+  progressPill: $("progressPill"),
+
+  langMode: $("langMode"),
+  orderMode: $("orderMode"),
+    loopOrder: $("loopOrder"),
+  loopGap: $("loopGap"),
+  loopRounds: $("loopRounds"),
+helpBtn: $("helpBtn"),
+  settingsBtn: $("settingsBtn"),
+  settingsOverlay: $("settingsOverlay"),
+  settingsClose: $("settingsClose"),
+  pageLoopBtn: $("pageLoopBtn"),
+  stopSpeakBtn: $("stopSpeakBtn"),
+  helpOverlay: $("helpOverlay"),
+  helpClose: $("helpClose"),
+  searchMeta: $("searchMeta"),
+  searchCnt: $("searchCnt"),
+
+  drillOverlay: $("drillOverlay"),
+  dPos: $("dPos"),
+  dTotal: $("dTotal"),
+  dPage: $("dPage"),
+  dPages: $("dPages"),
+  dNum: $("dNum"),
+  dWord: $("dWord"),
+  dMean: $("dMean"),
+  dKnown: $("dKnown"),
+  dFav: $("dFav"),
+  dPrev: $("dPrev"),
+  dNext: $("dNext"),
+};
+
+syncSpeakBtn();
+
+
+// 计算固定顶部栏高度，避免遮挡内容
+function applyHeaderOffset(){
+  const header = document.querySelector('header');
+  if(!header) return;
+  const rect = header.getBoundingClientRect();
+  const extra = 10;
+  const offset = Math.max(60, Math.ceil(rect.height + extra));
+  document.documentElement.style.setProperty('--header-offset', offset + 'px');
+}
+(function initHeaderOffset(){
+  requestAnimationFrame(applyHeaderOffset);
+  setTimeout(applyHeaderOffset, 250);
+  setTimeout(applyHeaderOffset, 800);
+  window.addEventListener('resize', ()=>requestAnimationFrame(applyHeaderOffset));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(()=>requestAnimationFrame(applyHeaderOffset)).catch(()=>{});
+  }
+  const header = document.querySelector('header');
+  if (header && window.MutationObserver) {
+    const mo = new MutationObserver(()=>requestAnimationFrame(applyHeaderOffset));
+    mo.observe(header, {subtree:true, childList:true, characterData:true, attributes:true});
+  }
+})();
+
+
+
+function syncBookUI(){
+  // Update titles
+  document.title = book().title;
+  const ht = document.getElementById("helpTitle");
+  if (ht) ht.textContent = book().title + " · 使用说明";
+  const lk = document.getElementById("lsKeyName");
+  if (lk) lk.textContent = lsKey();
+  if (ui.bookSel) ui.bookSel.value = bookId;
+}
+function switchBook(nextId){
+  if (!BOOKS[nextId]) return;
+  // persist current
+  saveState();
+  bookId = nextId;
+  localStorage.setItem(ACTIVE_BOOK_KEY, bookId);
+  // load next
+  state = loadState();
+  marks = state.marks;
+  page = Number(state.ui.page || 1);
+  filterMode = String(state.ui.filter || "all");
+  searchQ = String(state.ui.search || "");
+  // re-apply controls
+  ui.filter.value = filterMode;
+  ui.search.value = searchQ;
+  ui.langMode.value = String(state.ui.lang || "both");
+  ui.orderMode.value = String(state.ui.order || "seq");
+  drillOn = false;
+  drillPos = 0;
+  drillList = [];
+  syncBookUI();
+  render();
+}
+
+syncBookUI();
+// restore UI controls
+ui.filter.value = filterMode;
+ui.search.value = searchQ;
+const langMode = String(state.ui.lang || "both");
+if (ui.langMode) ui.langMode.value = langMode;
+applyLangMode(langMode);
+const orderMode = String(state.ui.order || "seq");
+ui.orderMode.value = orderMode;
+applyOrderMode(orderMode);
+
+
+
+// restore loop settings
+const loopOrder = String(state.ui.loopOrder || "seq");
+const loopGap = Number(state.ui.loopGap ?? 300);
+const loopRounds = Number(state.ui.loopRounds || 0);
+if (ui.loopOrder) ui.loopOrder.value = loopOrder;
+if (ui.loopGap) ui.loopGap.value = String(loopGap);
+if (ui.loopRounds) ui.loopRounds.value = String(loopRounds);
+state.ui.page = page;
+state.ui.filter = filterMode;
+state.ui.search = searchQ;
+state.ui.lang = langMode;
+state.ui.order = orderMode;
+saveState();
+
+function toast(msg){
+  ui.toast.textContent = msg;
+  ui.toast.classList.add("show");
+  setTimeout(()=>ui.toast.classList.remove("show"), 1500);
+}
+function showTip(text, x, y){
+  ui.tip.textContent = text;
+  ui.tip.style.left = (x + 12) + "px";
+  ui.tip.style.top = (y + 12) + "px";
+  ui.tip.classList.add("show");
+}
+function hideTip(){ ui.tip.classList.remove("show"); }
+
+function applyLangMode(mode){
+  const m = (mode === "en" || mode === "zh" || mode === "both") ? mode : "both";
+  document.body.classList.remove("lang-en","lang-zh","lang-both");
+  document.body.classList.add("lang-" + m);
+  state.ui.lang = m;
+  if (ui.langMode) ui.langMode.value = m;
+  saveState();
+  // In drill mode, keep the current word spoken by clicking still works when visible.
+}
+function cycleLangMode(){
+  const cur = String(state.ui.lang || "both");
+  const next = (cur === "both") ? "en" : (cur === "en") ? "zh" : "both";
+  applyLangMode(next);
+  toast(next === "both" ? "显示：中英" : next === "en" ? "显示：只英文" : "显示：只中文");
+}
+
+function applyOrderMode(mode){
+  const m = (mode === "rand" || mode === "seq") ? mode : "seq";
+  state.ui.order = m;
+  if (ui.orderMode) ui.orderMode.value = m;
+  saveState();
+}
+function cycleOrderMode(){
+  const cur = String(state.ui.order || "seq");
+  const next = (cur === "seq") ? "rand" : "seq";
+  applyOrderMode(next);
+  toast(next === "rand" ? "刷词：随机" : "刷词：顺序");
+}
+function shuffleArray(arr){
+  // Fisher-Yates shuffle (in-place)
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function loadState(){
+  // Unified storage: everything under one key
+  // shape: { marks: { [n]: {fav:boolean, known:boolean} }, ui: { page:number, filter:string, search:string } }
+  try {
+    const raw = localStorage.getItem(lsKey());
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj === "object") {
+        const marks = (obj.marks && typeof obj.marks === "object") ? obj.marks : {};
+        const ui = (obj.ui && typeof obj.ui === "object") ? obj.ui : {};
+        if (ui.page == null) ui.page = 1;
+        if (!ui.filter) ui.filter = "all";
+        if (ui.search == null) ui.search = "";
+        if (!ui.lang) ui.lang = "both";
+        if (!ui.order) ui.order = "seq";
+        return { marks, ui };
+      }
+    }
+  } catch(_) {}
+
+  // Backward compatibility: migrate marks from old key if present
+  let oldMarks = {};
+  try {
+    const rawOld = (lsKey()==="ynm1148") ? localStorage.getItem("ynm1148_state_newui_v1") : null;
+    if (rawOld) {
+      const objOld = JSON.parse(rawOld);
+      if (objOld && typeof objOld === "object") oldMarks = objOld;
+    }
+  } catch(_) {}
+
+  return { marks: oldMarks || {}, ui: { page: 1, filter: "all", search: "", lang: "both", order: "seq" } };
+}
+function saveState(){
+  state.marks = marks;
+
+  // 不保存“朗读/循环朗读”相关设置（但本次会话内仍可使用）
+  const st = JSON.parse(JSON.stringify(state));
+  if (st && st.ui) {
+    delete st.ui.loopOrder;
+    delete st.ui.loopGap;
+    delete st.ui.loopRounds;
+    delete st.ui.pageLoopOn;
+  }
+  localStorage.setItem(lsKey(), JSON.stringify(st));
+}
+
+
+function getMark(n){
+  const e = marks[String(n)];
+  return e ? {fav:!!e.fav, known:!!e.known} : {fav:false, known:false};
+}
+function setMark(n, e){
+  const key = String(n);
+  const isDefault = (!e.fav) && (!e.known);
+  if (isDefault) delete marks[key];
+  else marks[key] = {fav:!!e.fav, known:!!e.known};
+}
+function toggleFav(n){
+  const e = getMark(n);
+  e.fav = !e.fav;
+  setMark(n, e);
+  saveState();
+  render();
+}
+function toggleKnown(n){
+  const e = getMark(n);
+  e.known = !e.known;
+  setMark(n, e);
+  saveState();
+  render();
+}
+function clearMark(n){
+  delete marks[String(n)];
+  saveState();
+  render();
+}
+
+function pageSlice(p){
+  const start = (p - 1) * PER_PAGE;
+  return words().slice(start, start + PER_PAGE);
+}
+function matchesFilter(it){
+  const e = getMark(it.n);
+  if (filterMode === "fav") return e.fav;
+  if (filterMode === "known") return e.known;
+  if (filterMode === "unknown") return !e.known;
+  return true;
+}
+function matchesSearch(it){
+  if (!searchQ) return true;
+  const q = searchQ;
+  return it.w.toLowerCase().includes(q) ||
+         String(it.m).toLowerCase().includes(q) ||
+         String(it.n).includes(q);
+}
+
+function countKnown(){
+  let k = 0;
+  for (const id in marks) if (marks[id]?.known) k++;
+  return k;
+}
+function countFav(){
+  let f = 0;
+  for (const id in marks) if (marks[id]?.fav) f++;
+  return f;
+}
+
+function renderProgress(){
+  const known = countKnown();
+  const fav = countFav();
+  const unknown = words().length - known;
+  const pKnown = words().length ? (known / words().length * 100) : 0;
+  const pUnknown = 100 - pKnown;
+
+  ui.knownCnt.textContent = String(known);
+  ui.unknownCnt.textContent = String(unknown);
+  ui.miniKnown.style.width = pKnown.toFixed(2) + "%";
+  ui.miniUnknown.style.width = pUnknown.toFixed(2) + "%";
+
+  ui.progressPill.onmousemove = (e)=>{
+    const detail = `已会：${known}（${pKnown.toFixed(1)}%）\n不会：${unknown}（${pUnknown.toFixed(1)}%）\n收藏：${fav}`;
+    showTip(detail, e.clientX, e.clientY);
+  };
+  ui.progressPill.onmouseleave = hideTip;
+}
+
+function esc(s){
+  return String(s)
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function starSvg(){
+  return `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 3l2.6 5.8 6.4.6-4.8 4.1 1.4 6.2L12 16.9 6.4 19.7l1.4-6.2L3 9.4l6.4-.6L12 3Z"
+      stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+function trashSvg(){
+  return `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 7h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M10 11v7M14 11v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M6 7l1 14h10l1-14" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+function refreshVoices(){
+  if (!("speechSynthesis" in window)) return;
+  voices = window.speechSynthesis.getVoices() || [];
+}
+function pickMoira(){
+  if (!voices.length) return null;
+  const lang = (VOICE_LANG || "").toLowerCase();
+  let v = voices.find(x => x.name === VOICE_NAME && (x.lang || "").toLowerCase() === lang);
+  if (v) return v;
+  v = voices.find(x => x.name === VOICE_NAME);
+  if (v) return v;
+  v = voices.find(x => (x.lang || "").toLowerCase() === lang);
+  if (v) return v;
+  return voices.find(x => (x.lang || "").toLowerCase().startsWith("en")) || null;
+}
+function speak(word){
+  if (!("speechSynthesis" in window)){ toast("此浏览器不支持朗读"); return; }
+  refreshVoices();
+  const voice = pickMoira();
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = VOICE_LANG;
+  u.rate = TTS_RATE;
+  if (voice) u.voice = voice;
+  window.speechSynthesis.speak(u);
+}
+
+
+function shuffleCopy(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function clearSpeakingHighlight(){
+  const prev = ui.grid ? ui.grid.querySelector(".card.speaking") : null;
+  if (prev) prev.classList.remove("speaking");
+}
+function setSpeakingHighlight(num){
+  if (!ui.grid) return;
+  clearSpeakingHighlight();
+  const el = ui.grid.querySelector(`.card[data-num="${String(num)}"]`);
+  if (el) {
+    el.classList.add("speaking");
+    // ensure visible
+    try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch(_){}
+  }
+}
+
+function buildPageLoopList(){
+  const searching = !!searchQ;
+  let list;
+  if (searching) {
+    // 搜索模式：整本（不应用筛选/分页，保持与 renderList 一致）
+    list = words().filter(it => matchesSearch(it));
+  } else {
+    // 当前页 + 当前筛选
+    const slice = pageSlice(page);
+    list = slice.filter(it => matchesFilter(it));
+  }
+
+  const ord = String(state.ui.loopOrder || "seq");
+  pageLoopList = (ord === "rand") ? shuffleCopy(list) : list.slice();
+
+  pageLoopPos = 0;
+  pageLoopRound = 0;
+}
+
+function stopPageLoop(withToast=true){
+  pageLoopOn = false;
+  clearSpeakingHighlight();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  state.ui.pageLoopOn = false;
+  saveState();
+  if (withToast) toast("已停止当前页循环朗读");
+
+  syncSpeakBtn();
+}
+
+function stopAllSpeech(withToast=true){
+  // 停止循环朗读 + 停止任何正在播放的单词
+  try{
+    if (pageLoopOn) stopPageLoop(false);
+    clearSpeakingHighlight();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    // 不把朗读状态写入本地（saveState 已经剔除了这些字段）
+    state.ui.pageLoopOn = false;
+  }catch(_){}
+  if (withToast) toast("已停止朗读");
+
+  syncSpeakBtn();
+}
+
+
+function speakPageLoopNext(){
+  if (!pageLoopOn || !pageLoopList.length) return;
+
+  // round limit check (0 = infinite)
+  const limitRounds = Number(state.ui.loopRounds || 0);
+  if (limitRounds > 0 && pageLoopRound >= limitRounds) {
+    stopPageLoop(false);
+    toast(`循环朗读完成（${limitRounds} 轮）`);
+    return;
+  }
+
+  // wrap => next round
+  if (pageLoopPos >= pageLoopList.length) {
+    pageLoopPos = 0;
+    pageLoopRound += 1;
+    if (limitRounds > 0 && pageLoopRound >= limitRounds) {
+      stopPageLoop(false);
+      toast(`循环朗读完成（${limitRounds} 轮）`);
+      return;
+    }
+    // random mode reshuffle each round
+    if (String(state.ui.loopOrder || "seq") === "rand") {
+      pageLoopList = shuffleCopy(pageLoopList);
+    }
+  }
+
+  const it = pageLoopList[pageLoopPos];
+  pageLoopPos++;
+
+  if (!("speechSynthesis" in window)){ toast("此浏览器不支持朗读"); stopPageLoop(false); return; }
+
+  setSpeakingHighlight(it.n);
+
+  refreshVoices();
+  const voice = pickMoira();
+
+  const u = new SpeechSynthesisUtterance(it.w);
+  u.lang = VOICE_LANG;
+  u.rate = TTS_RATE;
+  if (voice) u.voice = voice;
+
+  const gap = Math.max(0, Number(state.ui.loopGap ?? 300));
+  u.onend = () => {
+    if (pageLoopOn) setTimeout(speakPageLoopNext, gap);
+  };
+  u.onerror = () => {
+    // avoid getting stuck
+    if (pageLoopOn) setTimeout(speakPageLoopNext, Math.max(0, Number(state.ui.loopGap ?? 300)));
+  };
+
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+
+function syncSpeakBtn(){
+  if (!ui.pageLoopBtn) return;
+  if (pageLoopOn){
+    ui.pageLoopBtn.textContent = "停止朗读";
+    ui.pageLoopBtn.classList.add("danger");
+    ui.pageLoopBtn.title = "停止朗读（快捷键：空格/X）";
+  } else {
+    ui.pageLoopBtn.textContent = "开始朗读";
+    ui.pageLoopBtn.classList.remove("danger");
+    ui.pageLoopBtn.title = "开始朗读（再次点击停止）";
+  }
+}
+
+function togglePageLoop(){
+  syncSpeakBtn();
+
+  if (pageLoopOn){ stopPageLoop(true); return; }
+
+  buildPageLoopList();
+  if (!pageLoopList.length) { toast("当前页没有可朗读单词"); return; }
+
+  pageLoopOn = true;
+  state.ui.pageLoopOn = true;
+  saveState();
+  toast("开始当前页循环朗读");
+  speakPageLoopNext();
+
+  syncSpeakBtn();
+}
+
+
+function renderList(){
+  const searching = !!searchQ;
+
+  if (searching) {
+    // Search = whole-book; do NOT apply filter; do NOT paginate
+    document.body.classList.add("searching");
+
+    const shown = words().filter(it => matchesSearch(it));
+    if (ui.searchCnt) ui.searchCnt.textContent = String(shown.length);
+
+    ui.grid.innerHTML = "";
+    if (!shown.length) {
+      ui.grid.innerHTML = `<div class="card"><div class="empty">没有匹配结果</div></div>`;
+      return;
+    }
+
+    for (const it of shown) {
+      const e = getMark(it.n);
+      const known = !!e.known;
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.num = String(it.n);
+      card.innerHTML = `
+        <div class="row">
+          <div class="itemLeft">
+            <div class="num">#${it.n}</div>
+            <div class="wordBox">
+              <p class="word" title="点击朗读英文">${esc(it.w)}</p>
+              <p class="meaning">${esc(it.m)}</p>
+            </div>
+          </div>
+          <div class="actions">
+            <div class="pbtn fav ${e.fav ? "on" : ""}" data-act="fav">${starSvg()}<span>收藏</span></div>
+            <div class="status ${known ? "known" : "unknown"}" data-act="known">
+              <div class="box ${known ? "" : "unknown"}">${known ? "✅" : "□"}</div>
+              <div class="lbl">${known ? "已会" : "不会"}</div>
+            </div>
+            <div class="pbtn" data-act="clear">${trashSvg()}<span>重置</span></div>
+          </div>
+        </div>
+      `;
+
+      card.querySelector(".word").addEventListener("click", ()=> speak(it.w));
+      card.querySelector('[data-act="fav"]').addEventListener("click", ()=> toggleFav(it.n));
+      card.querySelector('[data-act="known"]').addEventListener("click", ()=> toggleKnown(it.n));
+      card.querySelector('[data-act="clear"]').addEventListener("click", ()=> clearMark(it.n));
+
+      ui.grid.appendChild(card);
+    }
+    return;
+  }
+
+  // Not searching: filter applies to CURRENT PAGE ONLY; keep fixed page count
+  document.body.classList.remove("searching");
+  if (ui.searchCnt) ui.searchCnt.textContent = "0";
+
+  ui.pages.textContent = String(pageCount());
+  page = Math.max(1, Math.min(pageCount(), page));
+  if (state.ui.page !== page) { state.ui.page = page; saveState(); }
+  ui.page.value = String(page);
+  ui.prev.disabled = (page <= 1);
+  ui.next.disabled = (page >= pageCount());
+  const slice = pageSlice(page);
+  const shown = slice.filter(it => matchesFilter(it));
+
+  ui.grid.innerHTML = "";
+  if (!shown.length) {
+    ui.grid.innerHTML = `<div class="card"><div class="empty">当前页在筛选下无显示（不会从其它页补过来）</div></div>`;
+    return;
+  }
+
+  for (const it of shown) {
+    const e = getMark(it.n);
+    const known = !!e.known;
+
+    const card = document.createElement("div");
+    card.className = "card";
+      card.dataset.num = String(it.n);
+    card.innerHTML = `
+      <div class="row">
+        <div class="itemLeft">
+          <div class="num">#${it.n}</div>
+          <div class="wordBox">
+            <p class="word" title="点击朗读英文">${esc(it.w)}</p>
+            <p class="meaning">${esc(it.m)}</p>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="pbtn fav ${e.fav ? "on" : ""}" data-act="fav">${starSvg()}<span>收藏</span></div>
+          <div class="status ${known ? "known" : "unknown"}" data-act="known">
+            <div class="box ${known ? "" : "unknown"}">${known ? "✅" : "□"}</div>
+            <div class="lbl">${known ? "已会" : "不会"}</div>
+          </div>
+          <div class="pbtn" data-act="clear">${trashSvg()}<span>重置</span></div>
+        </div>
+      </div>
+    `;
+
+    card.querySelector(".word").addEventListener("click", ()=> speak(it.w));
+    card.querySelector('[data-act="fav"]').addEventListener("click", ()=> toggleFav(it.n));
+    card.querySelector('[data-act="known"]').addEventListener("click", ()=> toggleKnown(it.n));
+    card.querySelector('[data-act="clear"]').addEventListener("click", ()=> clearMark(it.n));
+
+    ui.grid.appendChild(card);
+  }
+}
+
+function render(){ renderProgress(); renderList(); }
+
+// ---- drill (current page + current filter + current search) ----
+function buildDrillScope(){
+  const searching = !!searchQ;
+  const list = words();
+  const posByNum = new Map();
+  for (let i = 0; i < list.length; i++) posByNum.set(list[i].n, i);
+
+  if (searching) {
+    const all = list.filter(it => matchesSearch(it)); // whole-book
+    drillList = all.map(it => posByNum.get(it.n)).filter(i => Number.isInteger(i) && i >= 0);
+    return;
+  }
+
+  const slice = pageSlice(page);
+  const shown = slice.filter(it => matchesFilter(it)); // current page only
+  drillList = shown.map(it => posByNum.get(it.n)).filter(i => Number.isInteger(i) && i >= 0);
+}
+function openDrill(){
+  buildDrillScope();
+  if (String(state.ui.order || "seq") === "rand") { shuffleArray(drillList); }
+  if (!drillList.length) { toast("当前页没有符合筛选/搜索的单词"); return; }
+  drillOn = true;
+  drillPos = 0;
+
+  ui.dTotal.textContent = String(drillList.length);
+  ui.dPage.textContent = String(!!searchQ ? "全库" : page);
+  ui.dPages.textContent = String(!!searchQ ? "—" : pageCount());
+
+  ui.drillOverlay.classList.add("show");
+  ui.drillOverlay.setAttribute("aria-hidden","false");
+  updateDrill();
+}
+function closeDrill(){
+  drillOn = false;
+  ui.drillOverlay.classList.remove("show");
+  ui.drillOverlay.setAttribute("aria-hidden","true");
+  hideTip();
+}
+function drillMove(delta){
+  if (!drillList.length) return;
+  drillPos = Math.max(0, Math.min(drillList.length - 1, drillPos + delta));
+  updateDrill();
+}
+function updateDrill(){
+  if (!drillList.length) return;
+  const it = words()[drillList[drillPos]];
+  if (!it) return;
+
+  ui.dPos.textContent = String(drillPos + 1);
+  ui.dNum.textContent = String(it.n);
+  ui.dWord.textContent = it.w;
+  ui.dMean.textContent = it.m;
+
+  const e = getMark(it.n);
+  ui.dKnown.textContent = e.known ? "✅" : "□";
+  ui.dFav.textContent = e.fav ? "是" : "否";
+}
+function drillSetKnown(isKnown){
+  if (!drillList.length) return;
+  const it = words()[drillList[drillPos]];
+  if (!it) return;
+  const e = getMark(it.n);
+  e.known = !!isKnown;
+  setMark(it.n, e);
+  saveState();
+  render();
+  drillMove(1);
+}
+function drillToggleFav(){
+  if (!drillList.length) return;
+  const it = words()[drillList[drillPos]];
+  if (!it) return;
+  const e = getMark(it.n);
+  e.fav = !e.fav;
+  setMark(it.n, e);
+  saveState();
+  render();
+  drillMove(1);
+}
+
+// ---- events ----
+ui.bookSel && ui.bookSel.addEventListener("change", ()=> switchBook(ui.bookSel.value));
+ui.filter.addEventListener("change", ()=>{ filterMode = ui.filter.value || "all"; state.ui.filter = filterMode; page = 1; state.ui.page = page; saveState(); render(); window.scrollTo({top:0, behavior:"smooth"}); });
+ui.langMode.addEventListener("change", ()=>{ applyLangMode(ui.langMode.value || "both"); page = 1; state.ui.page = page; saveState(); render(); window.scrollTo({top:0, behavior:"smooth"}); });
+ui.orderMode.addEventListener("change", ()=>{ applyOrderMode(ui.orderMode.value || "seq"); });
+
+ui.search.addEventListener("input", ()=>{ searchQ = (ui.search.value || "").trim().toLowerCase(); state.ui.search = searchQ; page = 1; state.ui.page = page; saveState(); render(); window.scrollTo({top:0, behavior:"smooth"}); });
+
+ui.prev.addEventListener("click", ()=>{
+  if (pageLoopOn) stopPageLoop(false);
+ page = Math.max(1, page - 1); state.ui.page = page; saveState(); render(); window.scrollTo({top:0, behavior:"smooth"}); });
+ui.next.addEventListener("click", ()=>{
+  if (pageLoopOn) stopPageLoop(false);
+ if (searchQ) return; page = Math.min(pageCount(), page + 1); state.ui.page = page; saveState(); render(); window.scrollTo({top:0, behavior:"smooth"}); });
+ui.page.addEventListener("change", ()=>{
+  if (searchQ) return;
+  const p = Number(ui.page.value || 1);
+  if (!Number.isFinite(p)) return;
+  page = Math.max(1, Math.min(pageCount(), p));
+  state.ui.page = page; saveState();
+  render(); window.scrollTo({top:0, behavior:"smooth"});
+});
+ui.drillBtn.addEventListener("click", openDrill);
+ui.helpBtn.addEventListener("click", ()=>{
+  ui.helpOverlay.classList.add("show");
+  ui.helpOverlay.setAttribute("aria-hidden","false");
+});
+
+ui.settingsBtn && ui.settingsBtn.addEventListener("click", ()=>{
+  ui.settingsOverlay.classList.add("show");
+  ui.settingsOverlay.setAttribute("aria-hidden","false");
+});
+
+ui.settingsClose && ui.settingsClose.addEventListener("click", ()=>{
+  ui.settingsOverlay.classList.remove("show");
+  ui.settingsOverlay.setAttribute("aria-hidden","true");
+});
+
+ui.settingsOverlay && ui.settingsOverlay.addEventListener("click", (e)=>{
+  if (e.target === ui.settingsOverlay){
+    ui.settingsOverlay.classList.remove("show");
+    ui.settingsOverlay.setAttribute("aria-hidden","true");
+  }
+});
+
+
+ui.pageLoopBtn.addEventListener("click", togglePageLoop);
+ui.stopSpeakBtn && ui.stopSpeakBtn.addEventListener("click", ()=> stopAllSpeech(true));
+
+
+if (ui.loopOrder) ui.loopOrder.addEventListener("change", ()=>{
+  state.ui.loopOrder = String(ui.loopOrder.value || "seq");
+  saveState();
+});
+if (ui.loopGap) ui.loopGap.addEventListener("change", ()=>{
+  const v = Math.max(0, Number(ui.loopGap.value || 0));
+  state.ui.loopGap = v;
+  saveState();
+});
+if (ui.loopRounds) ui.loopRounds.addEventListener("change", ()=>{
+  const v = Math.max(0, Number(ui.loopRounds.value || 0));
+  state.ui.loopRounds = v;
+  saveState();
+});
+ui.helpClose.addEventListener("click", ()=>{
+  ui.helpOverlay.classList.remove("show");
+  ui.helpOverlay.setAttribute("aria-hidden","true");
+});
+ui.helpOverlay.addEventListener("click", (e)=>{ if (e.target === ui.helpOverlay) ui.helpClose.click(); });
+ui.drillOverlay.addEventListener("click", (e)=>{ if (e.target === ui.drillOverlay) closeDrill(); });
+ui.dPrev.addEventListener("click", ()=> drillMove(-1));
+ui.dNext.addEventListener("click", ()=> drillMove(1));
+ui.dWord.addEventListener("click", ()=> speak(ui.dWord.textContent || ""));
+
+document.addEventListener("keydown", (e)=>{
+  const t = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+  const inField = (t === "input" || t === "textarea" || t === "select");
+
+  const helpOn = ui.helpOverlay && ui.helpOverlay.classList.contains("show");
+  if (helpOn) {
+    if (e.key === "Escape") { e.preventDefault(); ui.helpClose.click(); return; }
+    return;
+  }
+
+  if (drillOn) {
+    const kk = (e.key || "").toLowerCase();
+    if (kk === "s") { e.preventDefault(); closeDrill(); return; }
+    if (kk === "j") { e.preventDefault(); cycleLangMode(); return; }
+    if (kk === "r") { e.preventDefault(); cycleOrderMode(); return; }
+    if (e.key === "Escape") { e.preventDefault(); closeDrill(); return; }
+    if (e.key === "ArrowLeft") { e.preventDefault(); drillMove(-1); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); drillMove(1); return; }
+    const k = (e.key || "").toLowerCase();
+    if (k === "y") { e.preventDefault(); drillSetKnown(true); return; }
+    if (k === "n") { e.preventDefault(); drillSetKnown(false); return; }
+    if (k === "f") { e.preventDefault(); drillToggleFav(); return; }
+    return;
+  }
+
+  if (inField) return;
+
+  if (e.key === "?") { e.preventDefault(); ui.helpBtn.click(); return; }
+  if ((e.key || "").toLowerCase() === "h") { e.preventDefault(); ui.helpBtn.click(); return; }
+
+  const k = (e.key || "").toLowerCase();
+  if (k === "s") { e.preventDefault(); if (drillOn) { closeDrill(); } else { openDrill(); } return; }
+  if (k === "j") { e.preventDefault(); cycleLangMode(); render(); return; }
+  if (k === "r") { e.preventDefault(); cycleOrderMode(); return; }
+  if (k === "l") { e.preventDefault(); togglePageLoop(); return; }
+  if (k === "x" || e.key === " ") { e.preventDefault(); stopAllSpeech(true); return; }
+
+  if (e.key === "ArrowLeft") { e.preventDefault(); if (!ui.prev.disabled) ui.prev.click(); }
+  if (e.key === "ArrowRight") { e.preventDefault(); if (!ui.next.disabled) ui.next.click(); }
+});
+
+if ("speechSynthesis" in window) {
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+
+render();
+
+
+// 不自动恢复循环朗读（不持久化朗读状态）
+</script>
+<script>
+(function(){
+  const wrap = document.getElementById("crumbWrap");
+  const openBtn = document.getElementById("topToolsBtn");
+  const closeBtn = document.getElementById("topToolsClose");
+  const settings2 = document.getElementById("settingsBtn2");
+  const settings1 = document.getElementById("settingsBtn");
+  const mq = window.matchMedia("(min-width: 900px)");
+
+  if (!wrap) return;
+
+  function openDrawer(){
+    wrap.classList.add("open");
+    document.body.classList.add("noScroll");
+  }
+  function closeDrawer(){
+    wrap.classList.remove("open");
+    document.body.classList.remove("noScroll");
+  }
+
+  if (openBtn) {
+    openBtn.addEventListener("click", ()=>{
+      if (mq.matches) return;
+      if (wrap.classList.contains("open")) closeDrawer();
+      else openDrawer();
+    });
+  }
+  if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+  if (settings2 && settings1) settings2.addEventListener("click", ()=> settings1.click());
+
+  wrap.addEventListener("click", (e)=>{
+    if (e.target === wrap) closeDrawer();
+  });
+
+  ["bookSel","filter","search"].forEach((id)=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", ()=>{ if (!mq.matches) closeDrawer(); });
+    if (el.tagName === "INPUT") {
+      el.addEventListener("keydown", (ev)=>{
+        if (ev.key === "Enter" && !mq.matches) closeDrawer();
+      });
+    }
+  });
+
+  document.addEventListener("keydown", (ev)=>{
+    if (ev.key === "Escape") closeDrawer();
+  });
+
+  if (mq.addEventListener) {
+    mq.addEventListener("change", (ev)=>{
+      if (ev.matches) closeDrawer();
+    });
+  }
+})();
+</script>
+</body>
+</html>
